@@ -4,6 +4,11 @@
 
 > 用 AI 继续开发这个项目，请先读 [AGENTS.md](AGENTS.md)：里面写了构建命令、目录职责、图标/配色/筛选栏的改动约定和验证流程。
 
+## 下载
+
+- 直接下载程序：[`release/QuickFind.exe`](release/QuickFind.exe)（单文件，约 3 MB，需要 .NET 11 桌面运行时）
+- 下载整个工程：右上角 `Code` → `Download ZIP`
+
 ## 和 Listary 相比强在哪
 
 | 能力 | QuickFind | Listary |
