@@ -1,0 +1,270 @@
+<Window x:Class="QuickFind.Platform.DialogSearchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:QuickFind.Controls"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="False" ResizeMode="NoResize"
+        SizeToContent="Height" Width="560"
+        WindowStartupLocation="Manual" ShowActivated="False"
+        Title="QuickFind 对话框搜索"
+        FontFamily="{DynamicResource UiFontFamily}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Window.Resources>
+        <!-- 搜索图标本身也是盘符入口，和主窗保持同一套反馈 -->
+        <Style x:Key="DlgGlyphButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="9">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource ChipBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource PillHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DlgScopeItem" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="7" Padding="8,5">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource PillHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Card" Margin="10" Background="{DynamicResource MenuBgBrush}"
+            BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="CardSlide" Y="0" />
+        </Border.RenderTransform>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.45" Color="#000000" />
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 抽屉把手 / 侧边面板标题 -->
+            <Grid x:Name="TopCap" Grid.Row="0" Height="0" Visibility="Collapsed">
+                <Grid x:Name="DrawerGrip" Height="16" Visibility="Collapsed">
+                    <Border Width="42" Height="4" CornerRadius="2" VerticalAlignment="Center"
+                            HorizontalAlignment="Center" Background="{DynamicResource MutedBrush}" Opacity="0.34" />
+                </Grid>
+                <Grid x:Name="SideBrand" Height="28" Margin="14,0,12,0" Visibility="Collapsed">
+                    <TextBlock Text="QuickFind" FontSize="11" FontWeight="Bold"
+                               Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="对话框内搜索" FontSize="9.5" Foreground="{DynamicResource MutedBrush}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+            </Grid>
+
+            <!-- 搜索行整行底色：抽屉模式下与对话框底栏同色，左右不留白边 -->
+            <Border x:Name="HeaderSurface" Grid.Row="1" Background="Transparent"
+                    IsHitTestVisible="False" Panel.ZIndex="-1" />
+
+            <Grid x:Name="SearchHeader" Grid.Row="1" Height="46" Margin="14,0,12,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="ScopeGlyphBtn" Grid.Column="0" Width="30" Height="30" Margin="0,0,7,0"
+                        VerticalAlignment="Center" Style="{StaticResource DlgGlyphButton}"
+                        Click="Scope_Click" ToolTip="搜索范围：全部盘符（点击切换）">
+                    <Grid x:Name="SearchGlyph" Width="20" Height="20" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform x:Name="GlyphScale" ScaleX="1" ScaleY="1" />
+                        </Grid.RenderTransform>
+                        <Viewbox x:Name="GlyphAll" Width="18" Height="18"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Fill="{DynamicResource AccentBrush}"
+                                  Data="{DynamicResource SearchGlyphGeometry}" />
+                        </Viewbox>
+                        <Viewbox x:Name="GlyphScoped" Width="18" Height="18"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Visibility="Collapsed">
+                            <Path Fill="{DynamicResource AccentBrush}"
+                                  Data="{DynamicResource SearchGlyphScopeGeometry}" />
+                        </Viewbox>
+                        <Viewbox x:Name="GlyphFolder" Width="18" Height="18"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Visibility="Collapsed">
+                            <Path Fill="{DynamicResource AccentBrush}"
+                                  Data="{DynamicResource IconFolder}" />
+                        </Viewbox>
+                        <Grid x:Name="ScopeBadge" Width="12" Height="12" Panel.ZIndex="99"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                              Margin="0" Visibility="Collapsed">
+                            <TextBlock x:Name="ScopeBadgeText" Text="C" FontSize="10"
+                                       FontFamily="Segoe UI Variable Display"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       TextAlignment="Center"
+                                       RenderTransformOrigin="0.5,0.5">
+                                <TextBlock.RenderTransform>
+                                    <TranslateTransform X="-0.9" Y="-1.2" />
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Grid>
+                    </Grid>
+                </Button>
+                <Grid Grid.Column="1">
+                    <TextBox x:Name="QueryBox" Background="Transparent" BorderThickness="0"
+                             ToolTip="搜索语法：folder: 文件夹 · file: 文件 · doc: 文档 · pic: 图片 · video: 视频 · audio: 音频 · app: 应用"
+                             Foreground="{DynamicResource TextBrush}"
+                             CaretBrush="{DynamicResource AccentBrush}"
+                             FontSize="14" VerticalContentAlignment="Center"
+                             TextChanged="QueryBox_TextChanged" />
+                    <TextBlock x:Name="Placeholder" Text="在当前对话框里搜索文件…"
+                               Foreground="{DynamicResource MutedBrush}" FontSize="13"
+                               VerticalAlignment="Center" IsHitTestVisible="False" />
+                </Grid>
+                <TextBlock x:Name="Hint" Grid.Column="2" Text="Esc 隐藏" FontSize="10"
+                           Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- 盘符下拉：和主窗一样从搜索图标下方展开 -->
+            <Popup x:Name="ScopePopup" Grid.Row="1" Placement="Bottom" StaysOpen="False"
+                   AllowsTransparency="True" PopupAnimation="None" Opened="ScopePopup_Opened"
+                   PlacementTarget="{Binding ElementName=ScopeGlyphBtn}"
+                   HorizontalOffset="-3" VerticalOffset="8">
+                <Grid Margin="14">
+                    <Border CornerRadius="10" Background="#000000" Opacity="0.13" Margin="3,5,3,0">
+                        <Border.Effect>
+                            <BlurEffect Radius="9" KernelType="Gaussian" />
+                        </Border.Effect>
+                    </Border>
+                    <Border x:Name="ScopeCard" Background="{DynamicResource MenuBgBrush}"
+                            BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="1"
+                            CornerRadius="10" Padding="6" MinWidth="252" MaxWidth="300"
+                            RenderTransformOrigin="0.5,0">
+                        <Border.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="ScopeCardScale" ScaleX="1" ScaleY="1" />
+                                <TranslateTransform x:Name="ScopeCardSlide" Y="0" />
+                            </TransformGroup>
+                        </Border.RenderTransform>
+
+                        <StackPanel>
+                            <TextBlock Text="搜索范围" FontSize="10" Foreground="{DynamicResource FaintBrush}"
+                                       Margin="10,6,0,6" />
+                            <Border Margin="6,0,6,6" Background="{DynamicResource ChipBrush}"
+                                    BorderBrush="{DynamicResource ChipBorderBrush}" BorderThickness="1"
+                                    CornerRadius="7">
+                                <Grid>
+                                    <TextBlock x:Name="QuickSearchPlaceholder" Text="搜索文件夹…" FontSize="11"
+                                               Foreground="{DynamicResource FaintBrush}" Margin="10,0"
+                                               VerticalAlignment="Center" IsHitTestVisible="False" />
+                                    <TextBox x:Name="QuickSearchBox" Background="Transparent" BorderThickness="0"
+                                             Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}"
+                                             SelectionBrush="{DynamicResource SelectionBrush}" FontSize="11"
+                                             Padding="9,6,9,6" TextChanged="QuickSearchBox_TextChanged"
+                                             KeyDown="QuickSearchBox_KeyDown" />
+                                </Grid>
+                            </Border>
+                            <StackPanel x:Name="ScopeList" />
+                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="6,6,6,4" />
+                            <Button Style="{StaticResource DlgScopeItem}" Click="ScopeSettings_Click">
+                                <TextBlock Text="管理索引目录…" FontSize="11.5"
+                                           Foreground="{DynamicResource SubBrush}" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Popup>
+
+            <Border x:Name="Separator" Grid.Row="2" Height="1" Background="{DynamicResource DividerBrush}"
+                    Visibility="Collapsed" />
+            <Rectangle x:Name="Perforation" Grid.Row="2" Height="2" Margin="14,0"
+                       Stroke="{DynamicResource LineBrush}" StrokeThickness="1" StrokeDashArray="2 3"
+                       Fill="Transparent" Visibility="Collapsed" />
+
+            <Grid x:Name="Body" Grid.Row="3" Height="0">
+                <ListBox x:Name="ResultList" Visibility="Collapsed"
+                         Background="Transparent" BorderThickness="0" Padding="4"
+                         ItemContainerStyle="{StaticResource ResultItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         MouseDoubleClick="ResultList_MouseDoubleClick">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Height="40">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="36" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Image Source="{Binding Icon}" Width="22" Height="22"
+                                       VerticalAlignment="Center" Margin="8,0,0,0" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,10,0">
+                                    <controls:HighlightTextBlock Value="{Binding Name}" Query="{Binding Query}"
+                                                                  FontSize="13" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Dir}" FontSize="10"
+                                               Foreground="{DynamicResource SubBrush}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel x:Name="EmptyState" Visibility="Collapsed" VerticalAlignment="Center"
+                            HorizontalAlignment="Center" Margin="18,0">
+                    <Viewbox Width="24" Height="24" HorizontalAlignment="Center" Opacity="0.28">
+                        <Path Fill="{DynamicResource MutedBrush}" Data="{DynamicResource SearchGlyphGeometry}" />
+                    </Viewbox>
+                    <TextBlock x:Name="EmptyTitle" Text="输入关键词开始搜索" FontSize="12.5"
+                               Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center"
+                               Margin="0,9,0,0" />
+                    <TextBlock x:Name="EmptyHint" Text="结果会显示在这个面板里" FontSize="10.5"
+                               Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center"
+                               Margin="0,4,0,0" TextAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+
+            <Grid x:Name="Footer" Grid.Row="4" Height="30" Margin="14,0,12,0" Visibility="Collapsed">
+                <TextBlock x:Name="FooterHint" Text="Enter 打开 · Esc 隐藏" FontSize="10.5"
+                           Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                <TextBlock x:Name="FooterCount" Text="" FontSize="10.5"
+                           Foreground="{DynamicResource SubBrush}" HorizontalAlignment="Right"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
+
+

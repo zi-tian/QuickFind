@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="QuickFind 快寻 · Field Manual：搜索语法、命令图谱、Explorer 集成、快捷键与设置。">
+<title>QuickFind Field Manual · 快寻帮助中心</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+    :root {
+        --paper: #f4f0e7;
+        --paper-deep: #eae4d7;
+        --card: #fffdf8;
+        --ink: #121418;
+        --ink-soft: #31343b;
+        --muted: #6e6d66;
+        --faint: #9b978b;
+        --line: #d8d0c1;
+        --line-dark: #c7bcaa;
+        --orange: #ff5a2a;
+        --orange-deep: #d94316;
+        --orange-soft: #ffe8dd;
+        --blue: #1f5eff;
+        --blue-soft: #e9efff;
+        --green: #167a52;
+        --terminal: #11151c;
+        --terminal-2: #1a2029;
+        --terminal-line: #2d3542;
+        --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+        --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        --mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+        --radius: 16px;
+        --shadow: 0 30px 80px rgba(18, 20, 24, .14);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 104px; }
+    body {
+        margin: 0;
+        overflow-x: hidden;
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.75;
+        background:
+            linear-gradient(90deg, rgba(18, 20, 24, .028) 1px, transparent 1px) 0 0 / 72px 72px,
+            linear-gradient(rgba(18, 20, 24, .028) 1px, transparent 1px) 0 0 / 72px 72px,
+            radial-gradient(800px 440px at 0% -8%, rgba(255, 90, 42, .11), transparent 62%),
+            radial-gradient(720px 380px at 100% 4%, rgba(31, 94, 255, .08), transparent 58%),
+            var(--paper);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    ::selection { background: #ffcbb9; color: #5a1a07; }
+
+    .readbar {
+        position: fixed; top: 0; left: 0; z-index: 120;
+        width: 100%; height: 2px; background: transparent;
+    }
+    .readbar i {
+        display: block; width: 0; height: 100%;
+        background: var(--orange);
+        box-shadow: 0 0 14px rgba(255, 90, 42, .65);
+    }
+
+    .topbar {
+        position: sticky; top: 0; z-index: 90;
+        background: rgba(244, 240, 231, .88);
+        border-bottom: 1px solid rgba(216, 208, 193, .8);
+        backdrop-filter: blur(18px);
+    }
+    .topbar-inner {
+        width: min(1440px, calc(100% - 56px));
+        height: 66px; margin: 0 auto;
+        display: flex; align-items: center; gap: 30px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; }
+    .brand-mark {
+        width: 34px; height: 34px; border-radius: 9px;
+        display: grid; place-items: center;
+        background: var(--ink); color: var(--paper);
+        position: relative; overflow: hidden;
+    }
+    .brand-mark svg { width: 19px; height: 19px; position: relative; z-index: 1; }
+    .brand-mark::after {
+        content: ""; position: absolute; right: -6px; bottom: -7px;
+        width: 18px; height: 18px; border-radius: 50%;
+        background: var(--orange);
+    }
+    .brand-copy { display: flex; flex-direction: column; line-height: 1.05; }
+    .brand-copy strong { font-family: var(--serif); font-size: 15px; letter-spacing: -.02em; }
+    .brand-copy span { margin-top: 5px; color: var(--faint); font: 500 9px/1 var(--mono); letter-spacing: .15em; text-transform: uppercase; }
+    .navlinks { display: flex; align-items: center; gap: 22px; min-width: 0; }
+    .navlinks a {
+        position: relative; color: var(--muted);
+        font-size: 12px; font-weight: 500; letter-spacing: .01em;
+        padding: 22px 0; white-space: nowrap;
+        transition: color .18s ease;
+    }
+    .navlinks a::after {
+        content: ""; position: absolute; left: 0; right: 100%; bottom: 0;
+        height: 2px; background: var(--orange); transition: right .22s ease;
+    }
+    .navlinks a:hover, .navlinks a.active { color: var(--ink); }
+    .navlinks a.active::after { right: 0; }
+    .top-actions { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+    .search-trigger {
+        display: inline-flex; align-items: center; gap: 9px;
+        height: 38px; padding: 0 10px 0 12px;
+        border: 1px solid var(--line); border-radius: 10px;
+        background: rgba(255, 253, 248, .82); color: var(--muted);
+        font-size: 12px; transition: border-color .18s ease, color .18s ease, transform .18s ease;
+    }
+    .search-trigger:hover { border-color: var(--line-dark); color: var(--ink); transform: translateY(-1px); }
+    .search-trigger svg { width: 15px; height: 15px; }
+    .search-trigger kbd {
+        margin-left: 4px; padding: 2px 6px; border: 1px solid var(--line);
+        border-radius: 5px; background: var(--paper); color: var(--faint);
+        font: 500 10px/1.2 var(--mono);
+    }
+    .version-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        height: 30px; padding: 0 9px; border: 1px solid var(--line);
+        border-radius: 99px; color: var(--muted); font: 500 10px/1 var(--mono);
+        white-space: nowrap;
+    }
+    .version-pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(22, 122, 82, .1); }
+
+    .hero {
+        width: min(1440px, calc(100% - 56px));
+        margin: 0 auto; padding: 88px 0 58px;
+        display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(420px, .96fr);
+        gap: 72px; align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .eyebrow {
+        display: inline-flex; align-items: center; gap: 9px;
+        color: var(--muted); font: 500 10px/1 var(--mono);
+        letter-spacing: .18em; text-transform: uppercase;
+    }
+    .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 4px rgba(255, 90, 42, .1); }
+    .hero h1 {
+        margin: 22px 0 22px;
+        font-family: var(--serif); font-weight: 600;
+        font-size: clamp(46px, 5.5vw, 78px);
+        line-height: 1.08; letter-spacing: -.055em;
+    }
+    .hero h1 em { font-style: normal; color: var(--orange); }
+    .hero-lead {
+        max-width: 560px; margin: 0;
+        color: var(--ink-soft); font-size: 16px; line-height: 1.85;
+    }
+    .hero-actions { display: flex; align-items: center; gap: 11px; margin-top: 30px; flex-wrap: wrap; }
+    .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        height: 44px; padding: 0 18px; border-radius: 10px;
+        font-size: 12px; font-weight: 600; letter-spacing: .01em;
+        transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn svg { width: 15px; height: 15px; }
+    .btn-primary { background: var(--ink); color: var(--paper); box-shadow: 0 10px 24px rgba(18, 20, 24, .16); }
+    .btn-primary:hover { background: #262a32; transform: translateY(-1px); }
+    .btn-ghost { border: 1px solid var(--line-dark); color: var(--ink-soft); background: rgba(255, 253, 248, .45); }
+    .btn-ghost:hover { border-color: var(--ink-soft); background: var(--card); transform: translateY(-1px); }
+    .hero-meta {
+        display: flex; gap: 28px; margin-top: 38px; padding-top: 18px;
+        border-top: 1px solid var(--line);
+    }
+    .hero-meta span { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 10px; letter-spacing: .04em; }
+    .hero-meta b { color: var(--ink); font: 500 19px/1.1 var(--serif); letter-spacing: -.02em; }
+
+    .hero-visual { position: relative; min-width: 0; }
+    .console {
+        position: relative; overflow: hidden;
+        border: 1px solid #303746; border-radius: 18px;
+        background: var(--terminal); color: #f4f0e7;
+        box-shadow: 0 40px 100px rgba(18, 20, 24, .28);
+        transform: rotate(-1.1deg);
+    }
+    .console-top {
+        display: flex; align-items: center; gap: 12px;
+        padding: 13px 16px; border-bottom: 1px solid var(--terminal-line);
+        background: #151a22;
+    }
+    .dots { display: flex; gap: 5px; }
+    .dots i { width: 7px; height: 7px; border-radius: 50%; background: #3b4352; }
+    .dots i:first-child { background: #ff6a4a; }
+    .console-title { color: #959eac; font: 500 10px/1 var(--mono); letter-spacing: .08em; }
+    .console-tag { margin-left: auto; color: #7f8998; font: 500 9px/1 var(--mono); letter-spacing: .1em; }
+    .console-search {
+        display: flex; align-items: center; gap: 11px;
+        margin: 16px; padding: 13px 14px;
+        border: 1px solid #343d4c; border-radius: 10px;
+        background: #171d26;
+    }
+    .scope-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 26px; height: 26px; border-radius: 7px;
+        background: #2b3646; color: #ffb9a2;
+        font: 600 11px/1 var(--mono); flex-shrink: 0;
+    }
+    .console-query { display: flex; align-items: center; gap: 2px; min-width: 0; font: 500 17px/1.2 var(--mono); color: #f8f4ea; white-space: nowrap; }
+    .console-query .muted { color: #7f8998; }
+    .caret { width: 2px; height: 18px; margin-left: 2px; background: var(--orange); animation: blink 1.1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .console-search kbd { margin-left: auto; color: #7f8998; font: 500 9px/1 var(--mono); border: 1px solid #3a4352; border-radius: 4px; padding: 4px 6px; }
+    .console-body { padding: 0 16px 16px; }
+    .console-label { display: flex; justify-content: space-between; padding: 2px 2px 9px; color: #717c8d; font: 500 9px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .console-result {
+        display: flex; align-items: center; gap: 12px;
+        padding: 11px 12px; border-radius: 9px;
+        border: 1px solid transparent;
+    }
+    .console-result.active { background: #202a36; border-color: #354152; box-shadow: inset 2px 0 0 var(--orange); }
+    .result-icon {
+        width: 34px; height: 34px; border-radius: 8px;
+        display: grid; place-items: center; flex-shrink: 0;
+        background: #2b3646; color: #ffb9a2;
+        font: 600 10px/1 var(--mono); letter-spacing: .04em;
+    }
+    .result-icon.file { background: #252d38; color: #a8b5c7; }
+    .result-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+    .result-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: #f2eee4; }
+    .result-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #7f8998; font: 400 9px/1.4 var(--mono); }
+    .result-badge { margin-left: auto; color: #8e99a9; font: 500 9px/1 var(--mono); white-space: nowrap; }
+    .result-badge.accent { color: #ff9c7f; }
+    .console-foot {
+        display: flex; justify-content: space-between; gap: 16px;
+        margin-top: 12px; padding: 12px 2px 0;
+        border-top: 1px solid var(--terminal-line);
+        color: #7f8998; font: 400 9px/1.4 var(--mono);
+    }
+    .console-foot i { display: inline-block; width: 5px; height: 5px; margin-right: 5px; border-radius: 50%; background: #6ee7a8; }
+    .float-note {
+        position: relative; right: auto; bottom: auto;
+        width: 240px; margin: 14px 0 0 auto; padding: 12px 14px;
+        background: var(--orange); color: #fff;
+        border-radius: 10px; box-shadow: 0 14px 30px rgba(217, 67, 22, .2);
+        transform: none;
+    }
+    .float-note small { display: block; margin-bottom: 5px; font: 500 9px/1 var(--mono); letter-spacing: .1em; opacity: .8; }
+    .float-note strong { display: block; font: 500 12px/1.5 var(--mono); }
+    .float-note span { display: block; margin-top: 5px; color: rgba(255,255,255,.78); font-size: 10px; line-height: 1.5; }
+    .float-note::after { display: none; }
+    .hero-stamp {
+        position: absolute; left: -24px; bottom: -24px;
+        padding: 9px 12px; border: 1px solid var(--line-dark); border-radius: 9px;
+        background: rgba(255, 253, 248, .92); color: var(--muted);
+        font: 500 9px/1.4 var(--mono); letter-spacing: .04em;
+        box-shadow: 0 10px 30px rgba(18,20,24,.08);
+    }
+    .hero-stamp b { color: var(--ink); font-weight: 600; }
+
+    .docs {
+        width: min(1440px, calc(100% - 56px));
+        margin: 0 auto; padding: 26px 0 90px;
+        display: grid; grid-template-columns: 248px minmax(0, 1fr);
+        gap: 62px; align-items: start;
+    }
+    .sidebar { position: sticky; top: 96px; align-self: start; }
+    .side-label { display: flex; align-items: center; gap: 8px; margin: 0 0 9px 10px; color: var(--faint); font: 500 9px/1 var(--mono); letter-spacing: .17em; text-transform: uppercase; }
+    .side-label i { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
+    .side-nav { display: flex; flex-direction: column; gap: 2px; }
+    .side-nav a {
+        display: flex; align-items: center; gap: 9px;
+        min-height: 34px; padding: 6px 10px;
+        border-left: 2px solid transparent; border-radius: 0 7px 7px 0;
+        color: var(--muted); font-size: 12px; line-height: 1.3;
+        transition: color .16s ease, background .16s ease, border-color .16s ease;
+    }
+    .side-nav a:hover { color: var(--ink); background: rgba(255, 253, 248, .58); }
+    .side-nav a.active { color: var(--ink); border-left-color: var(--orange); background: rgba(255, 253, 248, .82); }
+    .side-nav .num { width: 17px; color: var(--faint); font: 500 9px/1 var(--mono); }
+    .side-nav .new { margin-left: auto; padding: 2px 5px; border-radius: 4px; background: var(--orange-soft); color: var(--orange-deep); font: 600 8px/1.2 var(--mono); letter-spacing: .04em; }
+    .side-divider { height: 1px; margin: 18px 10px; background: var(--line); }
+    .side-card {
+        margin: 0 0 14px 10px; padding: 14px;
+        border: 1px solid var(--line); border-radius: 12px;
+        background: rgba(255, 253, 248, .6);
+    }
+    .side-card .tag { display: inline-flex; align-items: center; gap: 5px; color: var(--orange-deep); font: 600 9px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .side-card .tag i { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
+    .side-card h4 { margin: 8px 0 5px; font: 600 13px/1.4 var(--serif); }
+    .side-card p { margin: 0; color: var(--muted); font-size: 10.5px; line-height: 1.65; }
+    .side-card a { display: inline-flex; align-items: center; gap: 4px; margin-top: 9px; color: var(--ink); font-size: 10.5px; font-weight: 600; }
+    .side-card a svg { width: 10px; height: 10px; }
+
+    .content { min-width: 0; }
+    .intro {
+        padding: 0 0 44px; border-bottom: 1px solid var(--line);
+    }
+    .intro h2 {
+        margin: 12px 0 10px;
+        font: 500 30px/1.25 var(--serif); letter-spacing: -.035em;
+    }
+    .intro p { max-width: 800px; margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.85; }
+    .intro-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+    .chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 5px 9px; border: 1px solid var(--line); border-radius: 99px;
+        background: rgba(255, 253, 248, .55); color: var(--muted);
+        font-size: 10px; line-height: 1.2;
+    }
+    .chip svg { width: 11px; height: 11px; color: var(--orange-deep); }
+    .chip:hover { border-color: var(--line-dark); color: var(--ink); }
+
+    .section { padding: 52px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 100px; }
+    .section:last-of-type { border-bottom: 0; }
+    .section-head {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+        gap: 28px; align-items: end; margin-bottom: 26px;
+    }
+    .kicker { color: var(--orange-deep); font: 500 9px/1 var(--mono); letter-spacing: .17em; text-transform: uppercase; }
+    .section h2 { margin: 8px 0 0; font: 500 clamp(26px, 3vw, 34px)/1.25 var(--serif); letter-spacing: -.04em; }
+    .section-desc { margin: 0; padding-left: 13px; border-left: 2px solid var(--line-dark); color: var(--muted); font-size: 12px; line-height: 1.75; }
+    .lead { max-width: 830px; margin: 0 0 18px; color: var(--ink-soft); font-size: 15.5px; line-height: 1.88; }
+    .lead b, .section b { color: var(--ink); font-weight: 600; }
+    .muted { color: var(--muted); }
+    code, kbd, .mono { font-family: var(--mono); }
+    code { padding: 1px 5px; border-radius: 4px; background: rgba(18, 20, 24, .06); color: var(--ink); font-size: .9em; }
+    kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 21px; padding: 0 5px; border: 1px solid var(--line-dark); border-bottom-width: 2px; border-radius: 4px; background: var(--card); color: var(--ink-soft); font-size: 10px; line-height: 1; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .step-card {
+        position: relative; min-height: 178px; padding: 18px 17px;
+        border: 1px solid var(--line); border-radius: 12px;
+        background: rgba(255, 253, 248, .65);
+        transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .step-card:hover { transform: translateY(-3px); border-color: var(--line-dark); background: var(--card); }
+    .step-num { position: absolute; right: 13px; top: 9px; color: var(--line-dark); font: 500 34px/1 var(--serif); letter-spacing: -.06em; }
+    .step-card h4 { margin: 0 0 8px; font: 600 15px/1.4 var(--serif); }
+    .step-card p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.75; }
+    .keys { display: flex; gap: 4px; margin-top: 14px; flex-wrap: wrap; }
+    .keycap { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 6px; border: 1px solid var(--line-dark); border-bottom-width: 2px; border-radius: 5px; background: var(--card); color: var(--ink-soft); font: 500 9px/1 var(--mono); }
+
+    .callout {
+        display: flex; align-items: flex-start; gap: 10px;
+        margin-top: 16px; padding: 12px 14px;
+        border: 1px solid #f0c6b5; border-radius: 10px;
+        background: #fff6f1; color: var(--ink-soft);
+        font-size: 11.5px; line-height: 1.72;
+    }
+    .callout svg { width: 15px; height: 15px; margin-top: 1px; color: var(--orange-deep); flex-shrink: 0; }
+    .callout strong { color: var(--ink); font-weight: 600; }
+    .callout.warn { border-color: #efd3a7; background: #fffaf0; }
+    .callout.warn svg { color: #b26a16; }
+    .callout.cool { border-color: #cbd8f5; background: #f5f8ff; }
+    .callout.cool svg { color: var(--blue); }
+
+    .syntax-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--line); }
+    .syntax-item { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 13px; background: rgba(255, 253, 248, .72); }
+    .syntax-item:hover { background: var(--card); }
+    .syntax-key { color: var(--orange-deep); font: 500 10px/1.5 var(--mono); word-break: break-word; }
+    .syntax-item p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .syntax-item strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: 11.5px; font-weight: 600; }
+
+    .feature-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(250px, .85fr); gap: 22px; align-items: start; }
+    .bullet-list { display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; list-style: none; }
+    .bullet-list li { position: relative; padding-left: 15px; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+    .bullet-list li::before { content: ""; position: absolute; left: 0; top: .68em; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
+    .bullet-list strong { color: var(--ink); font-weight: 600; }
+    .verb-list { display: flex; flex-direction: column; margin-top: 14px; border-top: 1px solid var(--line); }
+    .verb-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(216, 208, 193, .65); font-size: 10.5px; }
+    .verb-row svg { width: 13px; height: 13px; color: var(--orange-deep); flex-shrink: 0; }
+    .verb-label { color: var(--ink); font-weight: 500; white-space: nowrap; }
+    .verb-path { margin-left: auto; color: var(--faint); font: 400 9px/1.5 var(--mono); text-align: right; }
+    .scope-card { padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .72); }
+    .scope-card h4 { margin: 0 0 9px; font: 600 13px/1.4 var(--serif); }
+    .scope-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid rgba(216, 208, 193, .7); color: var(--muted); font-size: 10.5px; }
+    .scope-row:first-of-type { border-top: 0; }
+    .scope-row svg { width: 13px; height: 13px; color: var(--orange-deep); flex-shrink: 0; }
+    .scope-path { margin-left: auto; color: var(--faint); font: 500 9px/1.4 var(--mono); text-align: right; }
+
+    /* Commands */
+    .command-section { padding-top: 58px; }
+    .command-section .section-head { align-items: start; }
+    .command-hero {
+        position: relative; overflow: hidden;
+        padding: 26px;
+        border: 1px solid #303746; border-radius: 16px;
+        background: var(--terminal); color: #f4f0e7;
+        box-shadow: 0 24px 60px rgba(18, 20, 24, .18);
+    }
+    .command-hero::before {
+        content: "COMMAND ATLAS"; position: absolute; right: -14px; top: 6px;
+        color: rgba(255,255,255,.035); font: 600 86px/1 var(--mono);
+        letter-spacing: -.06em; pointer-events: none;
+    }
+    .command-hero-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(250px, .8fr); gap: 30px; position: relative; }
+    .atlas-kicker { color: #8e99a9; font: 500 9px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+    .command-hero h3 { margin: 10px 0 12px; font: 500 28px/1.3 var(--serif); letter-spacing: -.035em; }
+    .command-hero h3 em { color: #ff9c7f; font-style: normal; }
+    .command-hero p { margin: 0; color: #aab4c3; font-size: 12px; line-height: 1.8; }
+    .command-hero b { color: #fff8ef; font-weight: 600; }
+    .command-hero code { background: #2b3543; color: #ffd2c4; }
+    .atlas-line {
+        display: flex; align-items: center; flex-wrap: wrap; gap: 7px;
+        margin-top: 20px; padding: 12px 13px;
+        border: 1px solid #354152; border-radius: 9px; background: #171d26;
+        font: 500 15px/1.4 var(--mono); color: #f4f0e7;
+    }
+    .atlas-line .prompt { color: var(--orange); }
+    .atlas-line .arg { color: #ffb9a2; }
+    .atlas-line .comment { color: #7f8998; font-size: 10px; }
+    .param-panel { border-left: 1px solid #303746; padding-left: 24px; }
+    .param-panel h4 { margin: 0 0 8px; color: #8e99a9; font: 500 9px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+    .param-row { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid #2a3140; }
+    .param-row:first-of-type { border-top: 0; }
+    .param-code { color: #ffb9a2; font: 500 10px/1.5 var(--mono); }
+    .param-desc { color: #aab4c3; font-size: 10.5px; line-height: 1.6; }
+    .param-note { margin-top: 10px; color: #7f8998; font: 400 9px/1.55 var(--mono); }
+
+    .context-tabs { display: flex; flex-wrap: wrap; gap: 0; margin: 20px 0 0; border-bottom: 1px solid var(--line); }
+    .context-tab {
+        appearance: none; border: 0; background: transparent;
+        padding: 10px 14px; border-bottom: 2px solid transparent;
+        color: var(--muted); font-size: 11.5px; font-weight: 500;
+        transition: color .16s ease, border-color .16s ease;
+    }
+    .context-tab:hover { color: var(--ink); }
+    .context-tab.active { color: var(--ink); border-bottom-color: var(--orange); }
+    .context-panel { display: none; padding: 16px 0 0; }
+    .context-panel.active { display: block; }
+    .context-card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(220px, .9fr); gap: 16px; align-items: stretch; }
+    .context-copy { padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255,253,248,.65); }
+    .context-copy h4 { margin: 0 0 6px; font: 600 14px/1.4 var(--serif); }
+    .context-copy p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.75; }
+    .context-code {
+        display: flex; flex-direction: column; justify-content: center;
+        padding: 16px; border: 1px solid #2f3743; border-radius: 11px;
+        background: var(--terminal); color: #f4f0e7;
+    }
+    .context-code .line { display: flex; gap: 7px; align-items: center; font: 500 14px/1.5 var(--mono); flex-wrap: wrap; }
+    .context-code .line .prompt { color: var(--orange); }
+    .context-code .line .arg { color: #ffb9a2; }
+    .context-code small { margin-top: 8px; color: #7f8998; font: 400 9px/1.5 var(--mono); }
+
+    .command-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 22px 0 10px; }
+    .filter-chip {
+        appearance: none; border: 1px solid var(--line); border-radius: 99px;
+        background: rgba(255,253,248,.5); color: var(--muted);
+        padding: 5px 10px; font-size: 10px; line-height: 1.2;
+        transition: background .16s ease, color .16s ease, border-color .16s ease;
+    }
+    .filter-chip:hover { border-color: var(--line-dark); color: var(--ink); }
+    .filter-chip.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .command-toolbar .hint { margin-left: auto; color: var(--faint); font: 400 9px/1.4 var(--mono); }
+
+    .command-table { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+    .command-row {
+        display: grid; grid-template-columns: 112px minmax(0, 1fr) 156px 66px;
+        gap: 12px; align-items: center;
+        padding: 10px 13px; border-top: 1px solid rgba(216, 208, 193, .65);
+        transition: background .16s ease;
+    }
+    .command-row:first-child { border-top: 0; }
+    .command-row:not(.command-head):hover { background: #fff8f3; }
+    .command-head { padding-top: 8px; padding-bottom: 8px; background: #f1ebdf; color: var(--faint); font: 500 8px/1.2 var(--mono); letter-spacing: .11em; text-transform: uppercase; }
+    .command-key { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .command-key code { padding: 2px 5px; background: rgba(255, 90, 42, .09); color: var(--orange-deep); font: 600 11px/1.4 var(--mono); border-radius: 4px; }
+    .copy-mini {
+        appearance: none; border: 0; background: transparent; color: var(--faint);
+        padding: 1px; font: 500 8px/1 var(--mono); opacity: 0;
+        transition: opacity .15s ease, color .15s ease;
+    }
+    .command-row:hover .copy-mini { opacity: 1; }
+    .copy-mini:hover { color: var(--orange-deep); }
+    .command-title { min-width: 0; color: var(--ink); font-size: 11.5px; font-weight: 500; line-height: 1.45; }
+    .command-title small { display: block; color: var(--muted); font-size: 10px; font-weight: 400; line-height: 1.5; }
+    .command-scope { display: flex; flex-wrap: wrap; gap: 3px; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 5px; border-radius: 3px; background: #f1ebdf; color: var(--muted); font: 500 8px/1.3 var(--mono); white-space: nowrap; }
+    .badge.hot { background: var(--orange-soft); color: var(--orange-deep); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+    .command-flag { color: var(--faint); font: 500 8px/1.3 var(--mono); text-align: right; }
+    .command-row[hidden] { display: none; }
+
+    .recipe-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin-top: 16px; }
+    .recipe-card { padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,253,248,.65); }
+    .recipe-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .recipe-top span { color: var(--faint); font: 500 8px/1 var(--mono); letter-spacing: .08em; }
+    .recipe-top code { color: var(--orange-deep); font: 600 11px/1.4 var(--mono); background: transparent; padding: 0; }
+    .recipe-card h4 { margin: 8px 0 3px; font: 600 13px/1.4 var(--serif); }
+    .recipe-card p { margin: 0; color: var(--muted); font-size: 10.5px; line-height: 1.65; }
+    .recipe-line { display: block; margin-top: 9px; padding: 7px 8px; border-radius: 6px; background: #171d26; color: #f4f0e7; font: 400 9px/1.5 var(--mono); overflow-wrap: anywhere; }
+    .recipe-line .arg { color: #ffb9a2; }
+
+    .field-table { width: 100%; margin-top: 16px; border-collapse: collapse; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(255,253,248,.55); font-size: 11px; }
+    .field-table th { padding: 8px 10px; background: #f1ebdf; color: var(--faint); font: 500 8px/1.3 var(--mono); letter-spacing: .1em; text-align: left; text-transform: uppercase; }
+    .field-table td { padding: 9px 10px; border-top: 1px solid rgba(216,208,193,.65); color: var(--muted); vertical-align: top; }
+    .field-table td:first-child { color: var(--ink); font: 500 10px/1.5 var(--mono); white-space: nowrap; }
+    .field-table td b { color: var(--ink); font-weight: 600; }
+    .field-table .req { color: var(--orange-deep); font: 500 8px/1 var(--mono); }
+    .field-table .opt { color: var(--faint); font: 500 8px/1 var(--mono); }
+
+    .compare-panel { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(255,253,248,.55); }
+    .compare-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--line); background: #f1ebdf; }
+    .compare-head strong { font: 600 12px/1.4 var(--serif); }
+    .compare-head span { color: var(--faint); font: 500 8px/1 var(--mono); letter-spacing: .08em; }
+    .compare-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+    .compare-col { padding: 13px 14px; background: var(--card); }
+    .compare-col.highlight { background: #fff6f1; }
+    .compare-col h5 { margin: 0 0 7px; color: var(--ink); font: 600 11px/1.4 var(--serif); }
+    .compare-col ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .compare-col li { position: relative; padding-left: 10px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .compare-col li::before { content: ""; position: absolute; left: 0; top: .65em; width: 3px; height: 3px; border-radius: 50%; background: var(--faint); }
+    .compare-col.highlight li::before { background: var(--orange); }
+    .compare-note { margin: 0; padding: 10px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; line-height: 1.65; }
+    .compare-note b { color: var(--ink); }
+
+    .table-wrap { border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; background: rgba(255,253,248,.58); }
+    table.keys-table { width: 100%; border-collapse: collapse; min-width: 520px; }
+    .keys-table th { padding: 9px 13px; background: #f1ebdf; color: var(--faint); font: 500 8px/1.3 var(--mono); letter-spacing: .1em; text-align: left; text-transform: uppercase; }
+    .keys-table td { padding: 9px 13px; border-top: 1px solid rgba(216,208,193,.65); color: var(--muted); font-size: 11px; }
+    .keys-table td:first-child { width: 230px; }
+    .keys-table td:first-child kbd { margin-right: 3px; }
+
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .setting-card { padding: 14px 15px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255,253,248,.6); }
+    .setting-top { display: flex; align-items: center; gap: 7px; color: var(--ink); font: 600 12px/1.4 var(--serif); }
+    .setting-top svg { width: 14px; height: 14px; color: var(--orange-deep); }
+    .setting-card p { margin: 6px 0 0; color: var(--muted); font-size: 10.5px; line-height: 1.65; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line); }
+    .faq { border-bottom: 1px solid var(--line); }
+    .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 2px; cursor: pointer; list-style: none; color: var(--ink); font-size: 12px; font-weight: 500; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary svg { width: 13px; height: 13px; color: var(--faint); transition: transform .18s ease; flex-shrink: 0; }
+    .faq[open] summary svg { transform: rotate(45deg); color: var(--orange-deep); }
+    .faq p { margin: 0; padding: 0 24px 14px 2px; color: var(--muted); font-size: 11.5px; line-height: 1.75; }
+
+    .end-note {
+        margin-top: 12px; padding: 24px;
+        border: 1px solid var(--line); border-radius: 14px;
+        background: var(--card);
+    }
+    .end-note h2 { margin: 8px 0 7px; font: 500 24px/1.3 var(--serif); letter-spacing: -.035em; }
+    .end-note p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .end-note .intro-chips { margin-top: 14px; }
+
+    .footer {
+        margin-top: 28px; padding: 22px 0 0;
+        border-top: 1px solid var(--line);
+        display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+        color: var(--faint); font: 400 9px/1.5 var(--mono);
+    }
+    .footer-links { display: flex; gap: 14px; }
+    .footer a:hover { color: var(--ink); }
+
+    .to-top {
+        position: fixed; right: 24px; bottom: 24px; z-index: 70;
+        width: 36px; height: 36px; border: 1px solid var(--line-dark); border-radius: 9px;
+        background: var(--card); color: var(--ink); display: grid; place-items: center;
+        box-shadow: 0 10px 24px rgba(18,20,24,.1); opacity: 0; pointer-events: none;
+        transform: translateY(8px); transition: opacity .2s ease, transform .2s ease;
+    }
+    .to-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .to-top svg { width: 15px; height: 15px; }
+
+    /* Palette */
+    .palette { position: fixed; inset: 0; z-index: 200; display: none; }
+    .palette.open { display: block; }
+    .palette-backdrop { position: absolute; inset: 0; background: rgba(17, 21, 28, .42); backdrop-filter: blur(5px); }
+    .palette-panel {
+        position: relative; width: min(640px, calc(100% - 32px));
+        margin: 12vh auto 0; border: 1px solid #384252; border-radius: 14px;
+        background: #151a22; color: #f4f0e7; box-shadow: 0 30px 90px rgba(0,0,0,.38);
+        overflow: hidden;
+    }
+    .palette-input { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #2d3542; }
+    .palette-input svg { width: 16px; height: 16px; color: #8e99a9; flex-shrink: 0; }
+    .palette-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #f4f0e7; font: 400 14px/1.4 var(--mono); }
+    .palette-input input::placeholder { color: #707b8b; }
+    .palette-input kbd { border-color: #3c4758; background: #1d2430; color: #8e99a9; }
+    .palette-results { max-height: 52vh; overflow: auto; padding: 7px; }
+    .palette-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px; cursor: pointer; }
+    .palette-item:hover, .palette-item.active { background: #232c39; }
+    .palette-item .group { width: 42px; color: #7f8998; font: 500 8px/1 var(--mono); letter-spacing: .06em; flex-shrink: 0; }
+    .palette-item .title { color: #e9e4d8; font-size: 11.5px; line-height: 1.4; }
+    .palette-item .meta { margin-left: auto; color: #6f7b8c; font: 400 9px/1 var(--mono); white-space: nowrap; }
+    .palette-empty { padding: 24px 12px; color: #7f8998; font: 400 11px/1.6 var(--mono); text-align: center; }
+    .palette-foot { display: flex; justify-content: space-between; gap: 12px; padding: 9px 16px; border-top: 1px solid #2d3542; color: #707b8b; font: 400 9px/1.3 var(--mono); }
+
+    .toast {
+        position: fixed; left: 50%; bottom: 28px; z-index: 300;
+        padding: 8px 12px; border-radius: 7px;
+        background: var(--ink); color: var(--paper);
+        font: 500 10px/1.4 var(--mono);
+        opacity: 0; transform: translate(-50%, 8px); pointer-events: none;
+        transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+    .js .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .js .reveal { opacity: 1; transform: none; transition: none; }
+        .caret { animation: none; }
+        * { transition-duration: .01ms !important; }
+    }
+
+    @media (max-width: 1130px) {
+        .hero { gap: 40px; grid-template-columns: minmax(0, 1fr) minmax(360px, .9fr); }
+        .docs { grid-template-columns: 210px minmax(0, 1fr); gap: 36px; }
+        .navlinks { gap: 14px; }
+        .navlinks a { font-size: 11px; }
+        .command-row { grid-template-columns: 102px minmax(0, 1fr) 130px 54px; }
+    }
+    @media (max-width: 900px) {
+        .topbar-inner, .hero, .docs { width: min(100% - 32px, 760px); }
+        .navlinks { display: none; }
+        .hero { grid-template-columns: 1fr; padding-top: 56px; gap: 48px; }
+        .hero h1 { font-size: clamp(44px, 9vw, 68px); }
+        .hero-visual { max-width: 620px; }
+        .docs { grid-template-columns: 1fr; padding-top: 18px; }
+        .sidebar { position: static; display: block; }
+        .side-nav { flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 8px; }
+        .side-nav a { flex: 0 0 auto; border-left: 0; border-bottom: 2px solid transparent; border-radius: 7px 7px 0 0; padding: 7px 10px; }
+        .side-nav a.active { border-left-color: transparent; border-bottom-color: var(--orange); }
+        .side-nav .num, .side-nav .new { display: none; }
+        .side-card, .side-divider, .side-label { display: none; }
+        .section { padding: 42px 0; }
+        .command-hero-top, .context-card, .feature-split { grid-template-columns: 1fr; }
+        .param-panel { border-left: 0; border-top: 1px solid #303746; padding-left: 0; padding-top: 14px; }
+        .command-row { grid-template-columns: 92px minmax(0, 1fr) 110px; }
+        .command-row .command-flag { display: none; }
+        .recipe-grid { grid-template-columns: 1fr; }
+        .compare-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+        body { font-size: 14px; }
+        .topbar-inner { height: 58px; }
+        .brand-copy span, .version-pill, .search-trigger kbd { display: none; }
+        .search-trigger { width: 38px; padding: 0; justify-content: center; }
+        .search-trigger span { display: none; }
+        .hero { padding-top: 42px; padding-bottom: 38px; }
+        .hero h1 { font-size: 43px; }
+        .hero-lead { font-size: 14px; }
+        .hero-meta { gap: 18px; flex-wrap: wrap; }
+        .hero-meta b { font-size: 16px; }
+        .console { transform: none; }
+        .float-note { right: 8px; top: auto; bottom: -18px; width: 150px; padding: 10px; }
+        .hero-stamp { left: 8px; bottom: -18px; }
+        .grid-3, .syntax-grid, .settings-grid { grid-template-columns: 1fr; }
+        .section-head { grid-template-columns: 1fr; gap: 8px; }
+        .section-desc { border-left: 0; padding-left: 0; }
+        .command-hero { padding: 18px; }
+        .command-hero h3 { font-size: 23px; }
+        .command-row { grid-template-columns: 82px minmax(0, 1fr); gap: 6px 10px; padding: 10px; }
+        .command-row .command-scope { grid-column: 2; }
+        .command-head { display: none; }
+        .command-title { font-size: 11px; }
+        .field-table { display: block; overflow-x: auto; white-space: nowrap; }
+        .keys-table td:first-child { width: 190px; }
+        .end-note { padding: 18px; }
+        .footer { font-size: 8px; }
+    }
+</style>
+</head>
+<body>
+<div class="readbar" aria-hidden="true"><i id="readbarFill"></i></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5h6l1.8 2h9.2v8.7a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8V7.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.5 7.5V6.2a1.7 1.7 0 0 1 1.7-1.7h3.2l1.6 2h8.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m7 9 3 3-3 3M12.5 15H17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 9h17M8 4.5v15" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6 13.5h.01M9.5 13.5h.01M13 13.5h.01M16.5 13.5h.01M8 16h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.8 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 10l5.9-.9L12 3.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m19.2 13.7 1.1.9-1.6 2.7-1.3-.5a7.3 7.3 0 0 1-1.6.9l-.2 1.4h-3.2l-.2-1.4a7.3 7.3 0 0 1-1.6-.9l-1.3.5-1.6-2.7 1.1-.9a7.4 7.4 0 0 1 0-1.8l-1.1-.9L8.3 8.3l1.3.5a7.3 7.3 0 0 1 1.6-.9l.2-1.4h3.2l.2 1.4a7.3 7.3 0 0 1 1.6.9l1.3-.5 1.6 2.7-1.1.9c.1.3.1.9.1 1.4Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="7" r="2" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="12" r="2" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="17" r="2" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 6.3L20 11l-6.3 1.7L12 19l-1.7-6.3L4 11l6.3-1.7L12 3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.7 9.3a2.4 2.4 0 1 1 3.3 2.2c-.7.3-1 .9-1 1.6v.3M12 16.8h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 6.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3.8 19h16.4L12 4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 9v4.2M12 16.5h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-top" viewBox="0 0 24 24"><path d="M6 14.5 12 8l6 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-command" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m7 9 3 3-3 3M12.5 15H17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="#top" aria-label="QuickFind Field Manual">
+            <span class="brand-mark"><svg><use href="#i-search"/></svg></span>
+            <span class="brand-copy"><strong>QuickFind</strong><span>Field Manual</span></span>
+        </a>
+        <nav class="navlinks" aria-label="页面导航">
+            <a href="#start" data-nav="start"><span>快速上手</span></a>
+            <a href="#search" data-nav="search"><span>搜索</span></a>
+            <a href="#commands" data-nav="commands"><span>命令</span></a>
+            <a href="#explorer" data-nav="explorer"><span>Explorer</span></a>
+            <a href="#keys" data-nav="keys"><span>快捷键</span></a>
+            <a href="#faq" data-nav="faq"><span>FAQ</span></a>
+        </nav>
+        <div class="top-actions">
+            <button class="search-trigger" id="openPalette" type="button" aria-label="搜索帮助内容">
+                <svg><use href="#i-search"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd>
+            </button>
+            <span class="version-pill"><i></i><span>v2.0 · 2026</span></span>
+        </div>
+    </div>
+</header>
+
+<main id="top">
+    <section class="hero">
+        <div class="hero-copy">
+            <div class="eyebrow"><i></i><span>QuickFind · Field Manual · 2026.12</span></div>
+            <h1>把命令，<br><em>变成肌肉记忆。</em></h1>
+            <p class="hero-lead">QuickFind 的第二层输入法：一个关键字，把文件、终端、脚本和网页搜索接到同一个输入框里。这份手册从第一次双击 Ctrl 开始，写到命令图谱、Explorer 集成和那些真正省时间的细节。</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="#commands"><span>浏览命令图谱</span><svg><use href="#i-arrow"/></svg></a>
+                <a class="btn btn-ghost" href="#start"><span>3 分钟上手</span><svg><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="hero-meta">
+                <span><b>718,898</b>本机索引项</span>
+                <span><b>83 MB</b>紧凑索引数据</span>
+                <span><b>2–28 ms</b>核心查询</span>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+            <div class="console">
+                <div class="console-top">
+                    <span class="dots"><i></i><i></i><i></i></span>
+                    <span class="console-title">QuickFind 快寻</span>
+                    <span class="console-tag">COMMAND MODE</span>
+                </div>
+                <div class="console-search">
+                    <span class="scope-badge">夹</span>
+                    <span class="console-query"><span class="muted">np</span>&nbsp;周会纪要<span class="caret"></span></span>
+                    <kbd>Enter</kbd>
+                </div>
+                <div class="console-body">
+                    <div class="console-label"><span>命令结果</span><span>按相关度</span></div>
+                    <div class="console-result active">
+                        <span class="result-icon">&gt;_</span>
+                        <span class="result-copy"><strong>记事本</strong><span>自定义命令 · np · {query}</span></span>
+                        <span class="result-badge accent">Enter 执行</span>
+                    </div>
+                    <div class="console-result">
+                        <span class="result-icon file">MD</span>
+                        <span class="result-copy"><strong>周会纪要.md</strong><span>D:\工作\会议\2026</span></span>
+                        <span class="result-badge">2 KB</span>
+                    </div>
+                    <div class="console-result">
+                        <span class="result-icon file">DIR</span>
+                        <span class="result-copy"><strong>周会纪要</strong><span>D:\工作\会议\2026</span></span>
+                        <span class="result-badge">文件夹</span>
+                    </div>
+                    <div class="console-foot"><span><i></i>本地索引 · 命令已就绪</span><span>↑↓ 选择 · Enter 执行</span></div>
+                </div>
+            </div>
+            <div class="float-note">
+                <small>PARAMETER / 01</small>
+                <strong>{query} → 周会纪要</strong>
+                <span>只替换占位符，不拼 shell 字符串。</span>
+            </div>
+            <div class="hero-stamp"><b>3 种入口</b> 全局 · 文件列表 · 地址栏</div>
+        </div>
+    </section>
+
+    <div class="docs">
+        <aside class="sidebar">
+            <p class="side-label"><i></i><span>Contents</span></p>
+            <nav class="side-nav" aria-label="帮助中心目录">
+                <a href="#start" data-side="start"><span class="num">01</span><span>快速上手</span></a>
+                <a href="#search" data-side="search"><span class="num">02</span><span>搜索语法</span></a>
+                <a href="#commands" data-side="commands"><span class="num">03</span><span>命令图谱</span><span class="new">NEW</span></a>
+                <a href="#filters" data-side="filters"><span class="num">04</span><span>结果筛选</span></a>
+                <a href="#dialog" data-side="dialog"><span class="num">05</span><span>文件对话框</span></a>
+                <a href="#explorer" data-side="explorer"><span class="num">06</span><span>Explorer 集成</span></a>
+                <a href="#keys" data-side="keys"><span class="num">07</span><span>快捷键</span></a>
+                <a href="#settings" data-side="settings"><span class="num">08</span><span>设置速查</span></a>
+                <a href="#faq" data-side="faq"><span class="num">09</span><span>常见问题</span></a>
+            </nav>
+            <div class="side-divider"></div>
+            <div class="side-card">
+                <span class="tag"><i></i><span>Field note</span></span>
+                <h4>命令的边界</h4>
+                <p>QuickFind 只替换占位符，再按双引号把模板拆成参数；它不把参数拼成一条 shell 字符串。</p>
+                <a href="#commands"><span>看命令图谱</span><svg width="10" height="10"><use href="#i-arrow"/></svg></a>
+            </div>
+        </aside>
+
+        <div class="content">
+            <section class="intro reveal" id="overview">
+                <div class="eyebrow"><i></i><span>Read me first</span></div>
+                <h2>不是一本需要从头读到尾的说明书。</h2>
+                <p>QuickFind 是常驻托盘的本地文件与应用搜索器。它不依赖 Everything，也不把索引传上云端；第一次启动先建索引，之后双击 Ctrl 就开始。遇到问题，用 <b>Ctrl K</b> 搜这份手册。</p>
+                <div class="intro-chips">
+                    <span class="chip"><svg><use href="#i-check"/></svg><span>100% 本地索引</span></span>
+                    <span class="chip"><svg><use href="#i-check"/></svg><span>双击 Ctrl 唤起</span></span>
+                    <span class="chip"><svg><use href="#i-check"/></svg><span>文件对话框可用</span></span>
+                    <span class="chip"><svg><use href="#i-check"/></svg><span>可随时重建索引</span></span>
+                </div>
+            </section>
+
+            <section class="section reveal" id="start" data-search="快速上手 开始 初次 索引 唤起 双击 ctrl 打开 搜索">
+                <div class="section-head">
+                    <div><span class="kicker">01 / First run</span><h2>三步开始</h2></div>
+                    <p class="section-desc"><span>第一次启动会先建立索引；索引在后台跑，不影响你继续使用。</span></p>
+                </div>
+                <div class="grid-3">
+                    <article class="step-card">
+                        <span class="step-num">01</span>
+                        <h4>唤起窗口</h4>
+                        <p><span>在任何界面双击 <b>Ctrl</b>，QuickFind 会出现在鼠标附近。也可以设置成 <b>Alt+Space</b> 或两者都启用。</span></p>
+                        <div class="keys"><span class="keycap">Ctrl</span><span class="keycap">Ctrl</span></div>
+                    </article>
+                    <article class="step-card">
+                        <span class="step-num">02</span>
+                        <h4>输入关键词</h4>
+                        <p><span>文件名、文件夹名、拼音首字母、应用名都能搜。用空格分隔多个词，结果会按相关度排序。</span></p>
+                        <div class="keys"><span class="keycap">j</span><span class="keycap">d</span><span class="keycap">b</span><span class="keycap">g</span></div>
+                    </article>
+                    <article class="step-card">
+                        <span class="step-num">03</span>
+                        <h4>打开或定位</h4>
+                        <p><span><b>Enter</b> 直接打开，<b>Ctrl+Enter</b> 在资源管理器中定位。右键或 <b>Ctrl+O</b> 打开完整动作菜单。</span></p>
+                        <div class="keys"><span class="keycap">Enter</span><span class="keycap">Ctrl</span><span class="keycap">O</span></div>
+                    </article>
+                </div>
+                <div class="callout">
+                    <svg><use href="#i-spark"/></svg>
+                    <span><strong>第一次索引需要一点时间。</strong> 索引完成后，后续搜索通常只在一瞬间；如果刚添加了很多文件，可以在托盘菜单点「重建索引」。</span>
+                </div>
+                <div class="callout cool">
+                    <svg><use href="#i-command"/></svg>
+                    <span><strong>最短路径：</strong> 双击 Ctrl → 输入 <code>np 周会纪要</code> → Enter。这就是一条命令，不需要先打开任何程序。</span>
+                </div>
+            </section>
+
+            <section class="section reveal" id="search" data-search="搜索语法 过滤 folder file doc pic video audio app 网页 bing 百度 知乎 github 计算器 前缀 拼音 扩展名">
+                <div class="section-head">
+                    <div><span class="kicker">02 / Search</span><h2>搜索语法</h2></div>
+                    <p class="section-desc"><span>不需要记全部；先从 <b>folder:</b> 和 <b>doc:</b> 两个最常用的开始。</span></p>
+                </div>
+                <p class="lead"><span>QuickFind 默认按文件名、路径、拼音和扩展名打分。前缀可以单独使用，也可以和关键词、盘符范围、左侧筛选叠加。输入 <code>doc: pdf 2026 项目</code>，就是“文档类型 + PDF + 2026 + 项目”四层过滤。</span></p>
+                <div class="syntax-grid">
+                    <div class="syntax-item"><span class="syntax-key">folder:</span><p><strong>只看文件夹</strong><span>比如 <b>folder:项目</b>。</span></p></div>
+                    <div class="syntax-item"><span class="syntax-key">file:</span><p><strong>只看文件</strong><span>排除同名文件夹。</span></p></div>
+                    <div class="syntax-item"><span class="syntax-key">doc:</span><p><strong>文档</strong><span>PDF、Word、Excel、PPT 等。</span></p></div>
+                    <div class="syntax-item"><span class="syntax-key">pic:</span><p><strong>图片</strong><span>常见图片扩展名。</span></p></div>
+                    <div class="syntax-item"><span class="syntax-key">video:</span><p><strong>视频</strong><span>视频文件。</span></p></div>
+                    <div class="syntax-item"><span class="syntax-key">audio:</span><p><strong>音频</strong><span>音乐和录音文件。</span></p></div>
+                    <div class="syntax-item"><span class="syntax-key">app:</span><p><strong>应用</strong><span>只看开始菜单 / UWP 应用。</span></p></div>
+                    <div class="syntax-item"><span class="syntax-key">g / bd / zh / gh</span><p><strong>网页搜索</strong><span>默认 Bing、百度、知乎、GitHub；在设置 → 网络搜索可新建任意搜索引擎。</span></p></div>
+                    <div class="syntax-item"><span class="syntax-key">opt / cmd / psh</span><p><strong>内置命令</strong><span>打开设置、命令提示符或 PowerShell；cmd / psh 优先在 Explorer 当前文件夹启动。</span></p></div>
+                    <div class="syntax-item"><span class="syntax-key">cmda / psha</span><p><strong>管理员终端</strong><span>以管理员身份打开命令提示符或 PowerShell，会弹 UAC。</span></p></div>
+                    <div class="syntax-item"><span class="syntax-key">.. / mkdir / touch</span><p><strong>目录命令</strong><span>从 Explorer 唤起后，打开上一级、新建文件夹或新建空文件。</span></p></div>
+                    <div class="syntax-item"><span class="syntax-key">shutdown / reboot / rebuild</span><p><strong>系统命令</strong><span>关机、重启会再次确认；rebuild 重建搜索索引。</span></p></div>
+                </div>
+                <div class="callout">
+                    <svg><use href="#i-search"/></svg>
+                    <span><strong>小技巧：</strong> 直接输入 <b>pdf</b> 会优先返回 PDF 文件；输入 <b>jdbg</b> 可以命中「季度报告」这类中文文件名的拼音首字母。未知前缀会回退成普通关键词，不会被吞掉。</span>
+                </div>
+            </section>
+
+            <section class="section command-section reveal" id="commands" data-search="命令 commands 关键字 参数 query current_folder 自定义 命令表 终端 系统 管理员 静默 热键 作用域 优先级 导入 导出 日志 Listary">
+                <div class="section-head">
+                    <div><span class="kicker">03 / Commands</span><h2>命令，不只是快捷方式</h2></div>
+                    <p class="section-desc"><span>Listary 把这件事讲成“关键字 + 参数”；QuickFind 沿用同一套心智，并把它扩展成三种入口、14 个内置命令和可配置热键。</span></p>
+                </div>
+
+                <div class="command-hero">
+                    <div class="command-hero-top">
+                        <div>
+                            <span class="atlas-kicker">Command atlas / 01</span>
+                            <h3>一个关键字，<em>接上任何程序。</em></h3>
+                            <p>在搜索框输入 <b>关键字 + 参数</b>，QuickFind 按双引号把参数拆成一项项，再逐项传给程序。不经过 shell，不拼接任意字符串，也不把 <code>&amp;</code>、<code>|</code> 当成命令执行。</p>
+                            <div class="atlas-line">
+                                <span class="prompt">&gt;</span><span>np</span><span class="arg">周会纪要</span><span class="comment">// {query} = 周会纪要</span>
+                            </div>
+                        </div>
+                        <div class="param-panel">
+                            <h4>Parameters</h4>
+                            <div class="param-row"><span class="param-code">{query}</span><span class="param-desc">关键字之后的整段输入。全局搜索里最稳。</span></div>
+                            <div class="param-row"><span class="param-code">{current_folder}</span><span class="param-desc">资源管理器当前目录。Explorer 入口下最有用。</span></div>
+                            <div class="param-row"><span class="param-code">{path} …</span><span class="param-desc">这四个是“文件动作”参数，不是命令参数。</span></div>
+                            <p class="param-note">引号写法：<span style="color:#ffb9a2">"{query}"</span> / <span style="color:#ffb9a2">"{current_folder}"</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="context-tabs" role="tablist" aria-label="命令入口">
+                    <button class="context-tab active" type="button" data-tab="global" role="tab" aria-selected="true"><span>全局搜索</span></button>
+                    <button class="context-tab" type="button" data-tab="filelist" role="tab" aria-selected="false"><span>Explorer 文件列表</span></button>
+                    <button class="context-tab" type="button" data-tab="address" role="tab" aria-selected="false"><span>Explorer 地址栏</span></button>
+                </div>
+                <div class="context-panel active" data-panel="global" role="tabpanel">
+                    <div class="context-card">
+                        <div class="context-copy"><h4>双击 Ctrl，在搜索框里执行</h4><p>输入 <code>np 周会纪要</code>，命令结果会排在文件结果前面。参数留空也可以触发；需要当前目录时，QuickFind 会尝试读取最近一次 Explorer 位置。</p></div>
+                        <div class="context-code"><div class="line"><span class="prompt">&gt;</span><span>np</span><span class="arg">周会纪要</span></div><small>Enter 执行 · 自定义命令优先于同名内置命令和网页搜索</small></div>
+                    </div>
+                </div>
+                <div class="context-panel" data-panel="filelist" role="tabpanel">
+                    <div class="context-card">
+                        <div class="context-copy"><h4>在文件列表直接按键</h4><p>不需要先双击 Ctrl。按键会唤起内联搜索，范围自动限定到当前文件夹（徽标“夹”）；继续输入关键字，命令照常解析。</p></div>
+                        <div class="context-code"><div class="line"><span class="prompt">&gt;</span><span>np</span><span class="arg">周会纪要</span></div><small>范围 = C:\工作\会议 · Esc 关闭 · Enter 打开/执行</small></div>
+                    </div>
+                </div>
+                <div class="context-panel" data-panel="address" role="tabpanel">
+                    <div class="context-card">
+                        <div class="context-copy"><h4>在地址栏直接回车</h4><p>在资源管理器地址栏输入 <code>np README.md</code> 或 <code>g 关键词</code>，QuickFind 会拦截并直接执行，不必先唤起搜索窗。普通路径仍按 Explorer 原行为处理。</p></div>
+                        <div class="context-code"><div class="line"><span class="prompt">&gt;</span><span>np</span><span class="arg">README.md</span></div><small>当前目录 = {current_folder} · 普通路径不会被拦截</small></div>
+                    </div>
+                </div>
+
+                <div class="command-toolbar" aria-label="命令筛选">
+                    <button class="filter-chip active" type="button" data-filter="all"><span>全部 14</span></button>
+                    <button class="filter-chip" type="button" data-filter="terminal"><span>终端 4</span></button>
+                    <button class="filter-chip" type="button" data-filter="files"><span>文件 3</span></button>
+                    <button class="filter-chip" type="button" data-filter="system"><span>系统 5</span></button>
+                    <button class="filter-chip" type="button" data-filter="quickfind"><span>QuickFind 2</span></button>
+                    <span class="hint">点击关键字右侧「复制」</span>
+                </div>
+                <div class="command-table" id="commandTable">
+                    <div class="command-row command-head"><span>Keyword</span><span>Command / when to use</span><span>Context</span><span>Flag</span></div>
+                    <div class="command-row" data-cat="terminal" data-key="cmd" data-palette="cmd 命令提示符 终端 当前目录">
+                        <span class="command-key"><code>cmd</code><button class="copy-mini" type="button" data-copy="cmd">复制</button></span>
+                        <span class="command-title">命令提示符<small>在 Explorer 当前目录打开 cmd</small></span>
+                        <span class="command-scope"><span class="badge">全局</span><span class="badge">Explorer</span></span>
+                        <span class="command-flag">常用</span>
+                    </div>
+                    <div class="command-row" data-cat="terminal" data-key="cmda" data-palette="cmda 管理员 命令提示符 UAC">
+                        <span class="command-key"><code>cmda</code><button class="copy-mini" type="button" data-copy="cmda">复制</button></span>
+                        <span class="command-title">管理员命令提示符<small>同上，以管理员身份启动</small></span>
+                        <span class="command-scope"><span class="badge hot">UAC</span><span class="badge">Explorer</span></span>
+                        <span class="command-flag">高风险</span>
+                    </div>
+                    <div class="command-row" data-cat="terminal" data-key="psh" data-palette="psh powershell 终端 当前目录">
+                        <span class="command-key"><code>psh</code><button class="copy-mini" type="button" data-copy="psh">复制</button></span>
+                        <span class="command-title">PowerShell<small>在 Explorer 当前目录打开 PowerShell</small></span>
+                        <span class="command-scope"><span class="badge">全局</span><span class="badge">Explorer</span></span>
+                        <span class="command-flag">常用</span>
+                    </div>
+                    <div class="command-row" data-cat="terminal" data-key="psha" data-palette="psha powershell 管理员 UAC">
+                        <span class="command-key"><code>psha</code><button class="copy-mini" type="button" data-copy="psha">复制</button></span>
+                        <span class="command-title">管理员 PowerShell<small>同上，以管理员身份启动</small></span>
+                        <span class="command-scope"><span class="badge hot">UAC</span><span class="badge">Explorer</span></span>
+                        <span class="command-flag">高风险</span>
+                    </div>
+                    <div class="command-row" data-cat="files" data-key=".." data-palette=".. 上一级 父文件夹 parent folder">
+                        <span class="command-key"><code>..</code><button class="copy-mini" type="button" data-copy="..">复制</button></span>
+                        <span class="command-title">回到上一级<small>从 Explorer 唤起 QuickFind 后使用</small></span>
+                        <span class="command-scope"><span class="badge">Explorer</span></span>
+                        <span class="command-flag">目录</span>
+                    </div>
+                    <div class="command-row" data-cat="files" data-key="mkdir" data-palette="mkdir 新建文件夹 目录">
+                        <span class="command-key"><code>mkdir</code><button class="copy-mini" type="button" data-copy="mkdir">复制</button></span>
+                        <span class="command-title">新建文件夹<small>在当前目录新建单层文件夹</small></span>
+                        <span class="command-scope"><span class="badge">Explorer</span></span>
+                        <span class="command-flag">目录</span>
+                    </div>
+                    <div class="command-row" data-cat="files" data-key="touch" data-palette="touch 新建文件 更新时间戳">
+                        <span class="command-key"><code>touch</code><button class="copy-mini" type="button" data-copy="touch">复制</button></span>
+                        <span class="command-title">新建文件<small>新建空文件；已存在则更新时间戳</small></span>
+                        <span class="command-scope"><span class="badge">Explorer</span></span>
+                        <span class="command-flag">目录</span>
+                    </div>
+                    <div class="command-row" data-cat="system" data-key="shutdown" data-palette="shutdown 关机 确认">
+                        <span class="command-key"><code>shutdown</code><button class="copy-mini" type="button" data-copy="shutdown">复制</button></span>
+                        <span class="command-title">关机<small>回车后再次确认，防误触</small></span>
+                        <span class="command-scope"><span class="badge">全局</span></span>
+                        <span class="command-flag">系统</span>
+                    </div>
+                    <div class="command-row" data-cat="system" data-key="reboot" data-palette="reboot 重启 确认">
+                        <span class="command-key"><code>reboot</code><button class="copy-mini" type="button" data-copy="reboot">复制</button></span>
+                        <span class="command-title">重启<small>回车后再次确认，防误触</small></span>
+                        <span class="command-scope"><span class="badge">全局</span></span>
+                        <span class="command-flag">系统</span>
+                    </div>
+                    <div class="command-row" data-cat="system" data-key="uninstall" data-palette="uninstall 卸载 程序和功能">
+                        <span class="command-key"><code>uninstall</code><button class="copy-mini" type="button" data-copy="uninstall">复制</button></span>
+                        <span class="command-title">卸载程序<small>打开「程序和功能」</small></span>
+                        <span class="command-scope"><span class="badge">全局</span></span>
+                        <span class="command-flag">系统</span>
+                    </div>
+                    <div class="command-row" data-cat="system" data-key="connections" data-palette="connections 网络连接">
+                        <span class="command-key"><code>connections</code><button class="copy-mini" type="button" data-copy="connections">复制</button></span>
+                        <span class="command-title">网络连接<small>打开 Windows 网络连接面板</small></span>
+                        <span class="command-scope"><span class="badge">全局</span></span>
+                        <span class="command-flag">系统</span>
+                    </div>
+                    <div class="command-row" data-cat="system" data-key="hosts" data-palette="hosts 编辑 hosts 管理员 notepad">
+                        <span class="command-key"><code>hosts</code><button class="copy-mini" type="button" data-copy="hosts">复制</button></span>
+                        <span class="command-title">编辑 hosts<small>用管理员 Notepad 打开 hosts</small></span>
+                        <span class="command-scope"><span class="badge hot">UAC</span></span>
+                        <span class="command-flag">高风险</span>
+                    </div>
+                    <div class="command-row" data-cat="quickfind" data-key="opt" data-palette="opt 设置 options">
+                        <span class="command-key"><code>opt</code><button class="copy-mini" type="button" data-copy="opt">复制</button></span>
+                        <span class="command-title">打开设置<small>进入 QuickFind 设置窗口</small></span>
+                        <span class="command-scope"><span class="badge">全局</span></span>
+                        <span class="command-flag">QuickFind</span>
+                    </div>
+                    <div class="command-row" data-cat="quickfind" data-key="rebuild" data-palette="rebuild 重建索引 索引">
+                        <span class="command-key"><code>rebuild</code><button class="copy-mini" type="button" data-copy="rebuild">复制</button></span>
+                        <span class="command-title">重建索引<small>清空并重新扫描索引范围</small></span>
+                        <span class="command-scope"><span class="badge">全局</span></span>
+                        <span class="command-flag">QuickFind</span>
+                    </div>
+                </div>
+
+                <div class="recipe-grid">
+                    <article class="recipe-card">
+                        <div class="recipe-top"><span>RECIPE / 01</span><code>np</code></div>
+                        <h4>记事本，随手记</h4>
+                        <p>关键字后直接写标题；没有同名文件时由记事本新建。</p>
+                        <span class="recipe-line">np <span class="arg">周会纪要</span> → notepad.exe <span class="arg">{query}</span></span>
+                    </article>
+                    <article class="recipe-card">
+                        <div class="recipe-top"><span>RECIPE / 02</span><code>code</code></div>
+                        <h4>在项目目录开 VS Code</h4>
+                        <p>参数只放当前目录；作用域设为「仅 Explorer」，避免全局误触。</p>
+                        <span class="recipe-line">code.cmd <span class="arg">"{current_folder}"</span></span>
+                    </article>
+                    <article class="recipe-card">
+                        <div class="recipe-top"><span>RECIPE / 03</span><code>wt</code></div>
+                        <h4>当前目录开终端</h4>
+                        <p>Windows Terminal 的 <code>-d</code> 参数直接接收目录。</p>
+                        <span class="recipe-line">wt.exe -d <span class="arg">"{current_folder}"</span></span>
+                    </article>
+                </div>
+
+                <table class="field-table" aria-label="自定义命令字段">
+                    <thead><tr><th>字段</th><th>必填</th><th>说明</th><th>示例</th></tr></thead>
+                    <tbody>
+                        <tr><td>Keyword</td><td><span class="req">必填</span></td><td>触发词，最多 32 字符，不能含空格或冒号。</td><td><code>np</code></td></tr>
+                        <tr><td>Title</td><td><span class="req">必填</span></td><td>结果列表里显示的名称。</td><td>记事本</td></tr>
+                        <tr><td>Path</td><td><span class="req">必填</span></td><td>程序路径；已加入 PATH 时可只写程序名。</td><td><code>notepad.exe</code></td></tr>
+                        <tr><td>Arguments</td><td><span class="opt">可选</span></td><td>参数模板；支持 <code>{query}</code> 与 <code>{current_folder}</code>。</td><td><code>"{query}"</code></td></tr>
+                        <tr><td>Working directory</td><td><span class="opt">可选</span></td><td>留空时使用当前目录；也可写 <code>{current_folder}</code>。</td><td><code>{current_folder}</code></td></tr>
+                        <tr><td>Hotkey / Scope</td><td><span class="opt">可选</span></td><td>独立热键；作用域为任意位置 / 仅 Explorer / 仅 QuickFind。</td><td><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>K</kbd></td></tr>
+                        <tr><td>Enabled</td><td><span class="opt">可选</span></td><td>关掉后保留配置，但不再出现在结果里。</td><td>启用 / 停用</td></tr>
+                        <tr><td>Silent</td><td><span class="opt">可选</span></td><td>后台运行，不弹黑框。</td><td>是 / 否</td></tr>
+                        <tr><td>Run as admin</td><td><span class="opt">可选</span></td><td>以管理员身份启动，会触发 UAC。</td><td>是 / 否</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="callout warn">
+                    <svg><use href="#i-alert"/></svg>
+                    <span><strong>管理员命令只在你确认时执行。</strong> <code>cmda</code>、<code>psha</code>、<code>hosts</code> 以及勾选「管理员运行」的自定义命令都会触发 UAC；UAC 级别较高时屏幕可能短暂变暗。不要给来源不明的脚本配置管理员运行。</span>
+                </div>
+                <div class="callout cool">
+                    <svg><use href="#i-command"/></svg>
+                    <span><strong>优先级：</strong> 自定义命令 → 内置命令 → 网页搜索 → 文件搜索。关键字冲突时，自定义命令优先；未知前缀不会被吞掉，会回退成普通关键词。</span>
+                </div>
+
+                <div class="compare-panel">
+                    <div class="compare-head"><strong>相对 Listary Commands 文档</strong><span>Gap review / 2026.12</span></div>
+                    <div class="compare-grid">
+                        <div class="compare-col">
+                            <h5>Listary 讲清楚的</h5>
+                            <ul><li>命令 = 关键字 + 参数</li><li>全局搜索 / Explorer 两种入口</li><li>内置命令表 + 字段表</li><li>UAC 安全提示</li></ul>
+                        </div>
+                        <div class="compare-col highlight">
+                            <h5>QuickFind 已对齐</h5>
+                            <ul><li>14 个内置命令（多 rebuild）</li><li>{query} / {current_folder}</li><li>热键、作用域、静默、管理员、启用</li><li>命令优先级与关键字约束</li></ul>
+                        </div>
+                        <div class="compare-col">
+                            <h5>本页额外补齐</h5>
+                            <ul><li>文件列表 / 地址栏两个入口</li><li>可直接套用的 recipe</li><li>参数边界与失败回退</li><li>命令图谱与筛选</li></ul>
+                        </div>
+                    </div>
+                    <p class="compare-note"><b>产品层还差：</b>命令导入 / 导出、执行历史与日志、命令级使用统计。命令引擎本身已具备 Listary 文档里的主要字段与入口。</p>
+                </div>
+            </section>
+
+            <section class="section reveal" id="filters" data-search="结果筛选 筛选栏 类型 时间 大小 收藏夹 最近使用 修改时间">
+                <div class="section-head">
+                    <div><span class="kicker">04 / Narrow down</span><h2>结果筛选</h2></div>
+                    <p class="section-desc"><span>结果太多时，左侧筛选栏比继续改关键词更快。</span></p>
+                </div>
+                <div class="feature-split">
+                    <ul class="bullet-list">
+                        <li><span><strong>类型：</strong>全部 / 文件夹 / 文件 / 文档 / 图片 / 视频 / 音频 / 应用。</span></li>
+                        <li><span><strong>时间：</strong>最近 1 天 / 7 天 / 30 天，按索引里的修改时间计算。</span></li>
+                        <li><span><strong>大小：</strong>小于 1 MB / 1 MB–1 GB / 大于 1 GB；文件夹没有大小概念，会被排除。</span></li>
+                        <li><span><strong>可收起：</strong>右上角箭头把 128px 筛选栏收成 34px，状态会记住。</span></li>
+                        <li><span><strong>收藏夹：</strong>任意文件或文件夹右键「收藏到收藏夹」，<b>Ctrl+B</b> 打开收藏视图。</span></li>
+                    </ul>
+                    <div class="scope-card">
+                        <h4>筛选栏的四种状态</h4>
+                        <div class="scope-row"><svg><use href="#i-folder"/></svg><span>文件夹</span><span class="scope-path">128 px</span></div>
+                        <div class="scope-row"><svg><use href="#i-window"/></svg><span>文件</span><span class="scope-path">按扩展名</span></div>
+                        <div class="scope-row"><svg><use href="#i-star"/></svg><span>收藏夹</span><span class="scope-path">最多 30 条</span></div>
+                        <div class="scope-row"><svg><use href="#i-sliders"/></svg><span>筛选叠加</span><span class="scope-path">类型 + 时间 + 大小</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section reveal" id="dialog" data-search="文件对话框 搜索条 抽屉 浮层 范围 当前文件夹 快速切换 自动跳转 多选 设置">
+                <div class="section-head">
+                    <div><span class="kicker">05 / Dialog</span><h2>在文件对话框里搜索</h2></div>
+                    <p class="section-desc"><span>打开 / 保存 / 选择文件夹时，QuickFind 会贴在对话框底部。</span></p>
+                </div>
+                <div class="feature-split">
+                    <div>
+                        <p class="lead"><span>默认使用贴底抽屉：未输入时只占一行搜索框，开始输入后展开结果区。它和对话框同层，关闭文件对话框时会一起消失，不会浮在其他应用上面。</span></p>
+                        <ul class="bullet-list">
+                            <li><span><strong>搜索范围：</strong>点搜索图标切换「当前文件夹 / 快速切换 / 全盘搜索」。</span></li>
+                            <li><span><strong>当前文件夹：</strong>只搜对话框正在浏览的目录，不改变主窗的盘符范围。</span></li>
+                            <li><span><strong>快速切换：</strong>列出已打开和最近访问的文件夹；输入关键词可以搜索引里的文件夹。</span></li>
+                            <li><span><strong>自动跳转：</strong>在 Explorer 选中一个文件夹后切回对话框，会自动跳到该目录；可在设置里关闭。</span></li>
+                            <li><span><strong>边界：</strong>选中文件、Ctrl 多选或 Shift 多选时不会自动跳；只对单选文件夹生效。</span></li>
+                        </ul>
+                    </div>
+                    <div class="scope-card">
+                        <h4>搜索范围</h4>
+                        <div class="scope-row"><svg><use href="#i-folder"/></svg><span>当前文件夹</span><span class="scope-path">C:\Work\Q4</span></div>
+                        <div class="scope-row"><svg><use href="#i-window"/></svg><span>快速切换</span><span class="scope-path">已打开 + 最近</span></div>
+                        <div class="scope-row"><svg><use href="#i-search"/></svg><span>全盘搜索</span><span class="scope-path">所有索引盘</span></div>
+                        <div class="scope-row"><svg><use href="#i-star"/></svg><span>收藏夹</span><span class="scope-path">优先显示</span></div>
+                    </div>
+                </div>
+                <div class="callout">
+                    <svg><use href="#i-alert"/></svg>
+                    <span><strong>找不到搜索条？</strong> 到「设置 → 常规 → 对话框搜索」确认「显示搜索」已勾选；再确认文件对话框不是以管理员权限运行的其他进程。</span>
+                </div>
+            </section>
+
+            <section class="section reveal" id="explorer" data-search="Explorer 右键菜单 安装 卸载 文件夹 空白 文件 盘符 注册表 托盘 直接键入 地址栏">
+                <div class="section-head">
+                    <div><span class="kicker">06 / Explorer</span><h2>Explorer 集成</h2></div>
+                    <p class="section-desc"><span>不打开主窗，从正在浏览的文件夹直接开始搜索或执行命令。</span></p>
+                </div>
+                <div class="feature-split">
+                    <div>
+                        <p class="lead"><span>QuickFind 在 Explorer 里有三处入口：文件列表直接键入、地址栏直跑命令、右键菜单。它们共享同一份索引，不会各自建一套缓存。</span></p>
+                        <div class="verb-list">
+                            <div class="verb-row"><svg><use href="#i-keyboard"/></svg><span class="verb-label">文件列表直接键入</span><span class="verb-path">自动限定当前文件夹</span></div>
+                            <div class="verb-row"><svg><use href="#i-terminal"/></svg><span class="verb-label">地址栏直跑</span><span class="verb-path">命令 / 网页搜索直接执行</span></div>
+                            <div class="verb-row"><svg><use href="#i-folder"/></svg><span class="verb-label">文件夹上右键</span><span class="verb-path">用 QuickFind 搜索此文件夹</span></div>
+                            <div class="verb-row"><svg><use href="#i-pin"/></svg><span class="verb-label">盘符上右键</span><span class="verb-path">用 QuickFind 搜索此盘</span></div>
+                        </div>
+                        <div class="callout">
+                            <svg><use href="#i-spark"/></svg>
+                            <span><strong>它会自动带上路径。</strong> 如果 QuickFind 已经在运行，搜索词会交给现有实例；如果没运行，会启动后直接显示结果。</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="scope-card">
+                            <h4>直接键入的行为</h4>
+                            <div class="scope-row"><svg><use href="#i-keyboard"/></svg><span>按任意可打印字符</span><span class="scope-path">唤起内联搜索</span></div>
+                            <div class="scope-row"><svg><use href="#i-folder"/></svg><span>范围徽标</span><span class="scope-path">“夹” = 当前文件夹</span></div>
+                            <div class="scope-row"><svg><use href="#i-command"/></svg><span>继续输入</span><span class="scope-path">字符进入搜索框</span></div>
+                            <div class="scope-row"><svg><use href="#i-arrow"/></svg><span>Esc / Enter</span><span class="scope-path">关闭 / 打开选中项</span></div>
+                        </div>
+                        <div class="callout warn">
+                            <svg><use href="#i-alert"/></svg>
+                            <span><strong>移动程序后：</strong> 托盘菜单里先移除再安装一次右键菜单，更新注册表里的 exe 路径即可。右键菜单不会常驻占用 Explorer。</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="code-card" style="margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:11px;background:var(--terminal);color:#f4f0e7">
+                    <div style="display:flex;justify-content:space-between;gap:12px;color:#8e99a9;font:500 9px/1.4 var(--mono);letter-spacing:.08em"><span>命令行维护</span><button type="button" data-copy="QuickFind.exe --install-context-menu" style="border:0;background:transparent;color:#ffb9a2;font:500 9px/1 var(--mono)">复制安装命令</button></div>
+                    <pre style="margin:8px 0 0;overflow:auto;font:400 10px/1.7 var(--mono);color:#d8d2c5"><code>QuickFind.exe --install-context-menu
+QuickFind.exe --uninstall-context-menu</code></pre>
+                </div>
+            </section>
+
+            <section class="section reveal" id="keys" data-search="快捷键 双击 ctrl alt space 上下选择 enter ctrl enter ctrl c ctrl o alt p ctrl d ctrl b ctrl l esc">
+                <div class="section-head">
+                    <div><span class="kicker">07 / Keyboard</span><h2>快捷键速查</h2></div>
+                    <p class="section-desc"><span>最常用的是双击 Ctrl、Enter 和 Ctrl+Enter。</span></p>
+                </div>
+                <div class="table-wrap">
+                    <table class="keys-table">
+                        <thead><tr><th>按键</th><th>动作</th></tr></thead>
+                        <tbody>
+                            <tr><td><kbd>Ctrl</kbd> <kbd>Ctrl</kbd></td><td>全局唤起搜索窗（可改为 Alt+Space 或两者）</td></tr>
+                            <tr><td><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>Ctrl</kbd><kbd>P</kbd> <kbd>Ctrl</kbd><kbd>N</kbd></td><td>上下选择结果</td></tr>
+                            <tr><td><kbd>Enter</kbd></td><td>打开选中项；计算器结果则复制数值</td></tr>
+                            <tr><td><kbd>Ctrl</kbd><kbd>Enter</kbd></td><td>在资源管理器中定位到该项</td></tr>
+                            <tr><td><kbd>Ctrl</kbd><kbd>C</kbd></td><td>复制完整路径</td></tr>
+                            <tr><td><kbd>Ctrl</kbd><kbd>O</kbd></td><td>打开当前结果的右键动作菜单</td></tr>
+                            <tr><td><kbd>Alt</kbd><kbd>P</kbd></td><td>显示 / 隐藏右侧预览面板</td></tr>
+                            <tr><td><kbd>Ctrl</kbd><kbd>D</kbd> / <kbd>Ctrl</kbd><kbd>G</kbd></td><td>打开搜索范围菜单</td></tr>
+                            <tr><td><kbd>Ctrl</kbd><kbd>B</kbd></td><td>打开 / 返回收藏夹</td></tr>
+                            <tr><td><kbd>Ctrl</kbd><kbd>L</kbd></td><td>清空搜索框</td></tr>
+                            <tr><td><kbd>Esc</kbd></td><td>关闭窗口</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="section reveal" id="settings" data-search="设置 索引 范围 排除 主题 开机启动 热键 对话框 搜索 自动跳转 重建 数据目录 命令 网络搜索 动作">
+                <div class="section-head">
+                    <div><span class="kicker">08 / Settings</span><h2>设置速查</h2></div>
+                    <p class="section-desc"><span>设置保存后立即生效；只有修改索引范围时才需要决定是否重建。</span></p>
+                </div>
+                <div class="settings-grid">
+                    <div class="setting-card"><div class="setting-top"><svg><use href="#i-folder"/></svg><span>索引范围</span></div><p>默认取固定磁盘；可以移除某个盘、添加文件夹或排除目录。改完后按提示重建索引。</p></div>
+                    <div class="setting-card"><div class="setting-top"><svg><use href="#i-keyboard"/></svg><span>唤起方式</span></div><p>双击 Ctrl、Alt+Space、两者或自定义组合键。组合被占用时会提示你换一个。</p></div>
+                    <div class="setting-card"><div class="setting-top"><svg><use href="#i-window"/></svg><span>对话框搜索</span></div><p>显示搜索条、选择搜索条 / 底部抽屉、位置、对齐、宽度，以及 Explorer 自动跳转开关。</p></div>
+                    <div class="setting-card"><div class="setting-top"><svg><use href="#i-settings"/></svg><span>外观主题</span></div><p>深色、浅色、Win11、午夜、暖沙或跟随系统；保存后所有窗口立即换肤。</p></div>
+                    <div class="setting-card"><div class="setting-top"><svg><use href="#i-terminal"/></svg><span>命令与动作</span></div><p>命令页配置搜索框关键字命令；动作页给结果右键菜单增加程序入口，可限定目标类型和扩展名。</p></div>
+                    <div class="setting-card"><div class="setting-top"><svg><use href="#i-star"/></svg><span>开机启动</span></div><p>让 QuickFind 在登录后常驻托盘；也可以在托盘菜单里随时切换。</p></div>
+                    <div class="setting-card"><div class="setting-top"><svg><use href="#i-terminal"/></svg><span>数据与重建</span></div><p>索引库在本地 <code>%LOCALAPPDATA%\QuickFind\index.db</code>；托盘菜单可重建索引或打开数据目录。</p></div>
+                    <div class="setting-card"><div class="setting-top"><svg><use href="#i-command"/></svg><span>命令编辑器</span></div><p>关键字、标题、程序、参数、工作目录、热键/作用域、启用、静默、管理员运行集中在一页。</p></div>
+                </div>
+            </section>
+
+            <section class="section reveal" id="faq" data-search="常见问题 faq 搜不到 没有结果 索引 还没完成 自动跳转 不跳 右键菜单 没有 热键 冲突 移动程序 管理员 命令 不执行">
+                <div class="section-head">
+                    <div><span class="kicker">09 / FAQ</span><h2>常见问题</h2></div>
+                    <p class="section-desc"><span>先看这里，再决定要不要重建索引。</span></p>
+                </div>
+                <div class="faq-list">
+                    <details class="faq" open>
+                        <summary><span>搜索没有结果，或结果很少？</span><svg class="faq-icon"><use href="#i-plus"/></svg></summary>
+                        <p>先确认索引是否已完成（托盘菜单会显示索引数量）。如果刚刚添加了文件，等后台扫描完成；也可以到托盘菜单点「重建索引」。如果只想搜某个文件夹，检查是否误选了盘符范围。</p>
+                    </details>
+                    <details class="faq">
+                        <summary><span>命令关键字没有触发？</span><svg class="faq-icon"><use href="#i-plus"/></svg></summary>
+                        <p>确认命令已启用、关键字不含空格或冒号、没有和更高优先级的自定义命令冲突。自定义命令优先于内置命令和网页搜索；未知前缀会回退成普通文件搜索。</p>
+                    </details>
+                    <details class="faq">
+                        <summary><span>文件对话框里没有出现搜索条？</span><svg class="faq-icon"><use href="#i-plus"/></svg></summary>
+                        <p>到「设置 → 常规 → 对话框搜索」确认「显示搜索」已勾选。文件对话框需要用普通权限打开；如果对话框来自以管理员权限运行的进程，QuickFind 可能挂不上去。</p>
+                    </details>
+                    <details class="faq">
+                        <summary><span>Explorer 自动跳转没有生效？</span><svg class="faq-icon"><use href="#i-plus"/></svg></summary>
+                        <p>确认「设置 → 对话框搜索 → 资源管理器选中文件夹后自动跳转」已勾选。只在 Explorer 里选中一个文件夹时生效；选中文件或多选不会跳。重新选中一次文件夹再切回对话框即可。</p>
+                    </details>
+                    <details class="faq">
+                        <summary><span>右键菜单里没有 QuickFind？</span><svg class="faq-icon"><use href="#i-plus"/></svg></summary>
+                        <p>打开托盘菜单，点「Explorer 右键菜单」安装。若你刚移动过 QuickFind.exe，先移除再安装一次。安装只写当前用户注册表，不需要管理员权限。</p>
+                    </details>
+                    <details class="faq">
+                        <summary><span>双击 Ctrl 没有反应？</span><svg class="faq-icon"><use href="#i-plus"/></svg></summary>
+                        <p>可能有其他程序占用了同一个组合键。到设置里换成 Alt+Space 或自定义组合键；保存时如果组合被占用，QuickFind 会提示并留在设置页。</p>
+                    </details>
+                    <details class="faq">
+                        <summary><span>删除文件会进回收站吗？</span><svg class="faq-icon"><use href="#i-plus"/></svg></summary>
+                        <p>会。QuickFind 的删除动作统一走回收站，并在执行前弹确认；不提供永久删除。剪切 / 复制会同时写入系统文件剪贴板，可以回到 Explorer 继续粘贴。</p>
+                    </details>
+                    <details class="faq">
+                        <summary><span>索引占多少空间？可以删吗？</span><svg class="faq-icon"><use href="#i-plus"/></svg></summary>
+                        <p>索引库默认是几十 MB 到几百 MB，取决于文件数量；71.8 万项约 187 MB。内存里使用紧凑列式索引，71.8 万项索引数据约 83 MB，空闲 45 秒后会回收工作集。删除 <code>%LOCALAPPDATA%\QuickFind\index.db</code> 后重新启动会重建；收藏夹和设置保存在同目录的 settings.json 里。</p>
+                    </details>
+                </div>
+            </section>
+
+            <section class="end-note reveal">
+                <div class="eyebrow"><i></i><span>Still stuck?</span></div>
+                <h2>还有没解决的问题？</h2>
+                <p>在 QuickFind 托盘菜单里打开「设置 → 常规」，先确认索引、对话框搜索和快捷键状态。大多数“没反应”都能在这里找到原因。</p>
+                <div class="intro-chips">
+                    <a class="chip" href="#start"><svg><use href="#i-arrow"/></svg><span>回到快速上手</span></a>
+                    <a class="chip" href="#commands"><svg><use href="#i-command"/></svg><span>看命令图谱</span></a>
+                    <a class="chip" href="#keys"><svg><use href="#i-keyboard"/></svg><span>看快捷键</span></a>
+                </div>
+            </section>
+
+            <footer class="footer">
+                <span>QuickFind 快寻 · 本地文件与应用搜索器 · Field Manual 2026.12</span>
+                <span class="footer-links"><a href="#top">回到顶部</a><a href="#commands">命令</a><a href="#explorer">Explorer</a></span>
+            </footer>
+        </div>
+    </div>
+</main>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部"><svg><use href="#i-top"/></svg></button>
+
+<div class="palette" id="palette" aria-hidden="true">
+    <div class="palette-backdrop" data-close-palette></div>
+    <div class="palette-panel" role="dialog" aria-modal="true" aria-label="搜索帮助">
+        <div class="palette-input">
+            <svg><use href="#i-search"/></svg>
+            <input id="paletteInput" type="search" placeholder="搜索章节、命令或参数…" autocomplete="off">
+            <kbd>Esc</kbd>
+        </div>
+        <div class="palette-results" id="paletteResults"></div>
+        <div class="palette-foot"><span>↑↓ 选择 · Enter 跳转</span><span>Ctrl K 打开 / 关闭</span></div>
+    </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+    (() => {
+        const $ = (selector, root = document) => root.querySelector(selector);
+        const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Reading progress
+        const readbar = $('#readbarFill');
+        const onScroll = () => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const p = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+            if (readbar) readbar.style.width = p + '%';
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        // Reveal
+        if (!prefersReduced && 'IntersectionObserver' in window) {
+            const revealObs = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in');
+                        revealObs.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+            $$('.reveal').forEach(el => revealObs.observe(el));
+        } else {
+            $$('.reveal').forEach(el => el.classList.add('in'));
+        }
+
+        // Copy
+        const toast = $('#toast');
+        let toastTimer;
+        const showToast = text => {
+            if (!toast) return;
+            toast.textContent = text;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+        };
+        const copyText = async text => {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch {
+                const area = document.createElement('textarea');
+                area.value = text;
+                area.style.position = 'fixed';
+                area.style.opacity = '0';
+                document.body.appendChild(area);
+                area.select();
+                document.execCommand('copy');
+                area.remove();
+            }
+            showToast('已复制 · ' + text);
+        };
+        document.addEventListener('click', event => {
+            const button = event.target.closest('[data-copy]');
+            if (!button) return;
+            copyText(button.dataset.copy || '');
+        });
+
+        // Command filter
+        const filterButtons = $$('.filter-chip');
+        const commandRows = $$('.command-row[data-cat]');
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const filter = button.dataset.filter;
+                filterButtons.forEach(item => item.classList.toggle('active', item === button));
+                commandRows.forEach(row => { row.hidden = filter !== 'all' && row.dataset.cat !== filter; });
+            });
+        });
+
+        // Context tabs
+        $$('.context-tab').forEach(button => {
+            button.addEventListener('click', () => {
+                const target = button.dataset.tab;
+                $$('.context-tab').forEach(item => {
+                    const active = item === button;
+                    item.classList.toggle('active', active);
+                    item.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+                $$('.context-panel').forEach(panel => panel.classList.toggle('active', panel.dataset.panel === target));
+            });
+        });
+
+        // Scroll spy
+        const sideLinks = $$('[data-side]');
+        const navLinks = $$('[data-nav]');
+        const spyTargets = $$('main section[id]');
+        if ('IntersectionObserver' in window) {
+            const spy = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const id = entry.target.id;
+                    sideLinks.forEach(link => link.classList.toggle('active', link.dataset.side === id));
+                    navLinks.forEach(link => link.classList.toggle('active', link.dataset.nav === id));
+                });
+            }, { rootMargin: '-14% 0px -72% 0px', threshold: 0 });
+            spyTargets.forEach(section => spy.observe(section));
+        }
+
+        // Palette
+        const palette = $('#palette');
+        const paletteInput = $('#paletteInput');
+        const paletteResults = $('#paletteResults');
+        const openButton = $('#openPalette');
+        let paletteActive = 0;
+
+        const paletteData = [
+            { group: '章节', title: '快速上手', target: '#start', meta: '01' },
+            { group: '章节', title: '搜索语法', target: '#search', meta: '02' },
+            { group: '章节', title: '命令图谱', target: '#commands', meta: '03' },
+            { group: '章节', title: '结果筛选', target: '#filters', meta: '04' },
+            { group: '章节', title: '文件对话框', target: '#dialog', meta: '05' },
+            { group: '章节', title: 'Explorer 集成', target: '#explorer', meta: '06' },
+            { group: '章节', title: '快捷键速查', target: '#keys', meta: '07' },
+            { group: '章节', title: '设置速查', target: '#settings', meta: '08' },
+            { group: '章节', title: '常见问题', target: '#faq', meta: '09' },
+            ...$$('.command-row[data-key]').map(row => ({
+                group: '命令',
+                title: row.dataset.key + ' · ' + row.querySelector('.command-title').childNodes[0].textContent.trim(),
+                target: '#commands',
+                meta: row.dataset.key
+            }))
+        ];
+
+        const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+        function renderPalette(query = '') {
+            const q = query.trim().toLowerCase();
+            const results = (q ? paletteData.filter(item => (item.title + ' ' + item.group + ' ' + item.meta).toLowerCase().includes(q)) : paletteData).slice(0, 12);
+            paletteActive = 0;
+            if (!results.length) {
+                paletteResults.innerHTML = '<div class="palette-empty">没有匹配项。试试“命令”“参数”或“快捷键”。</div>';
+                return;
+            }
+            paletteResults.innerHTML = results.map((item, index) => `
+                <div class="palette-item${index === 0 ? ' active' : ''}" data-index="${index}" data-target="${escapeHtml(item.target)}">
+                    <span class="group">${escapeHtml(item.group)}</span>
+                    <span class="title">${escapeHtml(item.title)}</span>
+                    <span class="meta">${escapeHtml(item.meta || '')}</span>
+                </div>`).join('');
+            $$('.palette-item', paletteResults).forEach(item => {
+                item.addEventListener('click', () => {
+                    const target = item.dataset.target;
+                    closePalette();
+                    document.querySelector(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+        }
+
+        function openPalette() {
+            palette.classList.add('open');
+            palette.setAttribute('aria-hidden', 'false');
+            paletteInput.value = '';
+            renderPalette('');
+            setTimeout(() => paletteInput.focus(), 20);
+        }
+        function closePalette() {
+            palette.classList.remove('open');
+            palette.setAttribute('aria-hidden', 'true');
+        }
+        openButton?.addEventListener('click', openPalette);
+        $$('[data-close-palette]').forEach(el => el.addEventListener('click', closePalette));
+        paletteInput?.addEventListener('input', () => renderPalette(paletteInput.value));
+        paletteInput?.addEventListener('keydown', event => {
+            const items = $$('.palette-item', paletteResults);
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                if (!items.length) return;
+                paletteActive = (paletteActive + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+                items.forEach((item, index) => item.classList.toggle('active', index === paletteActive));
+                items[paletteActive].scrollIntoView({ block: 'nearest' });
+            }
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const item = items[paletteActive];
+                if (!item) return;
+                const target = item.dataset.target;
+                closePalette();
+                document.querySelector(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            if (event.key === 'Escape') closePalette();
+        });
+        document.addEventListener('keydown', event => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                palette.classList.contains('open') ? closePalette() : openPalette();
+            }
+            if (event.key === 'Escape' && palette.classList.contains('open')) closePalette();
+        });
+
+        // Back to top
+        const toTop = $('#toTop');
+        const toggleTop = () => toTop?.classList.toggle('show', window.scrollY > 520);
+        window.addEventListener('scroll', toggleTop, { passive: true });
+        toggleTop();
+        toTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    })();
+</script>
+</body>
+</html>

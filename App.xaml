@@ -1,0 +1,1023 @@
+<Application x:Class="QuickFind.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+
+        <FontFamily x:Key="UiFontFamily">Microsoft YaHei UI</FontFamily>
+        <CornerRadius x:Key="WindowCornerRadius">12</CornerRadius>
+        <CornerRadius x:Key="PanelCornerRadius">12</CornerRadius>
+
+        <!-- ============ 调色板（深色值，运行时会按主题改写） ============ -->
+        <SolidColorBrush x:Key="BgBrush" Color="#16171B" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#1B1D23" />
+        <SolidColorBrush x:Key="PanelBorderBrush" Color="#232630" />
+        <SolidColorBrush x:Key="WindowBorderBrush" Color="#2A2D35" />
+        <SolidColorBrush x:Key="LineBrush" Color="#2B2E36" />
+        <SolidColorBrush x:Key="DividerBrush" Color="#262A33" />
+        <SolidColorBrush x:Key="TitleBarBrush" Color="#1A1C21" />
+        <SolidColorBrush x:Key="TextBrush" Color="#ECEFF3" />
+        <SolidColorBrush x:Key="SubBrush" Color="#8B929E" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#5F6671" />
+        <SolidColorBrush x:Key="FaintBrush" Color="#6B727E" />
+        <SolidColorBrush x:Key="IconBrush" Color="#98A1AE" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#4D8DFF" />
+        <SolidColorBrush x:Key="AccentTextBrush" Color="#8CBBFF" />
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#22304B" />
+        <SolidColorBrush x:Key="HoverBrush" Color="#1F2229" />
+        <SolidColorBrush x:Key="ListHoverBrush" Color="#22252C" />
+        <SolidColorBrush x:Key="SelBrush" Color="#22304B" />
+        <SolidColorBrush x:Key="PressedBrush" Color="#1A1D24" />
+        <SolidColorBrush x:Key="PillBgBrush" Color="#23262E" />
+        <SolidColorBrush x:Key="PillHoverBrush" Color="#2C303A" />
+        <SolidColorBrush x:Key="PillPressedBrush" Color="#1B1E25" />
+        <SolidColorBrush x:Key="ChipBrush" Color="#20232B" />
+        <SolidColorBrush x:Key="ChipBorderBrush" Color="#2F333D" />
+        <SolidColorBrush x:Key="QueryTokenFilterBgBrush" Color="#1B2C44" />
+        <SolidColorBrush x:Key="QueryTokenFilterTextBrush" Color="#8CBBFF" />
+        <SolidColorBrush x:Key="QueryTokenWebBgBrush" Color="#12332D" />
+        <SolidColorBrush x:Key="QueryTokenWebTextBrush" Color="#6FD6C0" />
+        <SolidColorBrush x:Key="QueryTokenCommandBgBrush" Color="#3A2A16" />
+        <SolidColorBrush x:Key="QueryTokenCommandTextBrush" Color="#F0B76A" />
+        <SolidColorBrush x:Key="QueryTokenDirBgBrush" Color="#2A2340" />
+        <SolidColorBrush x:Key="QueryTokenDirTextBrush" Color="#C0ADFF" />
+        <SolidColorBrush x:Key="EmptyCircleBrush" Color="#1E2431" />
+        <SolidColorBrush x:Key="MenuBgBrush" Color="#17191E" />
+        <SolidColorBrush x:Key="MenuBorderBrush" Color="#2E323B" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#FF8A8E" />
+        <SolidColorBrush x:Key="CloseGlyphBrush" Color="#FF8A8E" />
+        <SolidColorBrush x:Key="DangerBgBrush" Color="#31181B" />
+        <SolidColorBrush x:Key="OnlineDotBrush" Color="#3DD68C" />
+        <SolidColorBrush x:Key="SelectionBrush" Color="#2C4370" />
+        <SolidColorBrush x:Key="ScrollThumbBrush" Color="#3A3F4A" />
+        <SolidColorBrush x:Key="ControlBorderBrush" Color="#3A3F4A" />
+        <SolidColorBrush x:Key="ControlHoverBrush" Color="#5D6472" />
+        <SolidColorBrush x:Key="DialogFrameBrush" Color="#4A5362" />
+        <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#3C74E2" />
+        <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#2554B0" />
+        <SolidColorBrush x:Key="GlassBrush" Color="#FA121317" />
+        <SolidColorBrush x:Key="GlassPanelBrush" Color="#FE121317" />
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!-- 玻璃面板上的一层柔光：顶部微亮、底部微暗，让半透明底板有体积感 -->
+        <LinearGradientBrush x:Key="GlassSheenBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#1AFFFFFF" Offset="0" />
+            <GradientStop Color="#08FFFFFF" Offset="0.42" />
+            <GradientStop Color="#12000000" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- ============ 搜索图标 ============ -->
+
+        <!-- 搜索图标（放大镜）矢量路径，F0 偶奇填充挖出镜片内圈 -->
+                <PathGeometry x:Key="SearchGlyphGeometry" FillRule="Nonzero"
+                       Figures="M702.675862 797.229119c-106.715709 74.936398-223.239847 101.615326-349.964751 76.11341-109.069732-21.970881-196.56092-79.252107-264.042912-167.52797C-44.3341 532.401533-25.501916 282.875096 131.040613 127.901916 288.367816-27.071264 535.932567-43.157088 711.30728 91.806897c179.690421 138.102682 235.009962 408.422989 85.529502 612.045977 7.062069 6.277395 14.516475 12.947126 20.793869 19.616858 61.596935 60.419923 122.016858 121.624521 183.221456 182.044444 18.04751 18.04751 27.071264 39.233716 21.970882 64.735632-4.315709 23.932567-21.186207 43.157088-44.726437 49.434483-23.54023 8.631418-49.434483 2.74636-66.304981-14.908812-38.056705-37.272031-75.328736-75.328736-112.993104-112.600766l-89.84521-89.845211-6.277395-5.100383z m-260.904214-22.755556c181.652107 0 332.701916-149.872797 332.701915-329.955555 0-186.360153-149.48046-336.625287-333.094253-335.840613-184.00613 0.392337-332.701916 149.48046-332.701915 333.094253-0.392337 182.436782 149.872797 332.701916 333.094253 332.701915z m0 0" />
+
+
+        <!-- 有盘符时使用的固定搜索图标（外圈更圆润，中间留出盘符）；按 SVG 默认 nonzero 填充，手柄与圆环连成一体 -->
+        <PathGeometry x:Key="SearchGlyphScopeGeometry" FillRule="Nonzero"
+                      Figures="M765.430341 214.830782c-145.796255-138.506443-386.360077-138.506443-539.446145 0s-145.796255 364.490639 0 502.997082c72.898128 65.608315 167.665694 102.057379 269.723072 102.057378 102.057379 0 196.824945-36.449064 269.723073-102.057378 72.898128-65.608315 109.347192-153.086068 109.347192-247.853635 0-94.767566-36.449064-189.535132-109.347192-255.143447z m-619.634086 575.895209c-138.506443-131.21663-182.245319-328.041575-109.347191-502.997081 80.18794-174.955507 255.143447-284.302698 459.258204-284.302698s379.070264 109.347192 459.258205 284.302698 36.449064 371.780451-109.347192 502.997081c-189.535132 182.245319-502.997081 182.245319-699.822026 0z m925.806222 211.404571c-14.579626 14.579626-29.159251 21.869438-51.028689 21.869438-14.579626 0-36.449064-7.289813-51.028689-21.869438l-94.767566-87.477754c-29.159251-21.869438-29.159251-65.608315 0-87.477753 29.159251-21.869438 72.898128-21.869438 94.767566 0l94.767566 87.477753c14.579626 14.579626 21.869438 29.159251 21.869438 43.738877 7.289813 14.579626 0 29.159251-14.579626 43.738877z" />
+
+        <!-- ============ 搜索框命令标签图标 ============
+             来源：icons.bootcss.com（Bootstrap Icons，MIT）
+             funnel / globe2 / terminal / folder2-open -->
+        <Geometry x:Key="QueryIconFilterGeometry">M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5v-2zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2h-11z</Geometry>
+        <Geometry x:Key="QueryIconWebGeometry">M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm7.5-6.923c-.67.204-1.335.82-1.887 1.855-.143.268-.276.56-.395.872.705.157 1.472.257 2.282.287V1.077zM4.249 3.539c.142-.384.304-.744.481-1.078a6.7 6.7 0 0 1 .597-.933A7.01 7.01 0 0 0 3.051 3.05c.362.184.763.349 1.198.49zM3.509 7.5c.036-1.07.188-2.087.436-3.008a9.124 9.124 0 0 1-1.565-.667A6.964 6.964 0 0 0 1.018 7.5h2.49zm1.4-2.741a12.344 12.344 0 0 0-.4 2.741H7.5V5.091c-.91-.03-1.783-.145-2.591-.332zM8.5 5.09V7.5h2.99a12.342 12.342 0 0 0-.399-2.741c-.808.187-1.681.301-2.591.332zM4.51 8.5c.035.987.176 1.914.399 2.741A13.612 13.612 0 0 1 7.5 10.91V8.5H4.51zm3.99 0v2.409c.91.03 1.783.145 2.591.332.223-.827.364-1.754.4-2.741H8.5zm-3.282 3.696c.12.312.252.604.395.872.552 1.035 1.218 1.65 1.887 1.855V11.91c-.81.03-1.577.13-2.282.287zm.11 2.276a6.696 6.696 0 0 1-.598-.933 8.853 8.853 0 0 1-.481-1.079 8.38 8.38 0 0 0-1.198.49 7.01 7.01 0 0 0 2.276 1.522zm-1.383-2.964A13.36 13.36 0 0 1 3.508 8.5h-2.49a6.963 6.963 0 0 0 1.362 3.675c.47-.258.995-.482 1.565-.667zm6.728 2.964a7.009 7.009 0 0 0 2.275-1.521 8.376 8.376 0 0 0-1.197-.49 8.853 8.853 0 0 1-.481 1.078 6.688 6.688 0 0 1-.597.933zM8.5 11.909v3.014c.67-.204 1.335-.82 1.887-1.855.143-.268.276-.56.395-.872A12.63 12.63 0 0 0 8.5 11.91zm3.555-.401c.57.185 1.095.409 1.565.667A6.963 6.963 0 0 0 14.982 8.5h-2.49a13.36 13.36 0 0 1-.437 3.008zM14.982 7.5a6.963 6.963 0 0 0-1.362-3.675c-.47.258-.995.482-1.565.667.248.92.4 1.938.437 3.008h2.49zM11.27 2.461c.177.334.339.694.482 1.078a8.368 8.368 0 0 0 1.196-.49 7.01 7.01 0 0 0-2.275-1.52c.218.283.418.597.597.932zm-.488 1.343a7.765 7.765 0 0 0-.395-.872C9.835 1.897 9.17 1.282 8.5 1.077V4.09c.81-.03 1.577-.13 2.282-.287z</Geometry>
+        <Geometry x:Key="QueryIconCommandGeometry">M6 9a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3A.5.5 0 0 1 6 9zM3.854 4.146a.5.5 0 1 0-.708.708L4.793 6.5 3.146 8.146a.5.5 0 1 0 .708.708l2-2a.5.5 0 0 0 0-.708l-2-2zM2 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2H2zm12 1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h12z</Geometry>
+        <Geometry x:Key="QueryIconDirectoryGeometry">M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z</Geometry>
+
+
+
+        <!-- ============ 动效曲线 ============ -->
+        <CubicEase x:Key="MotionEaseOut" EasingMode="EaseOut" />
+        <CubicEase x:Key="MotionEaseIn" EasingMode="EaseIn" />
+        <SineEase x:Key="MotionEaseSine" EasingMode="EaseInOut" />
+        <Duration x:Key="MotionFast">0:0:0.12</Duration>
+
+        <!-- ============ 通用按钮 ============ -->
+        <Style x:Key="PillButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Background" Value="{DynamicResource PillBgBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="BtnScale" ScaleX="1" ScaleY="1" />
+                            </Border.RenderTransform>
+                            <Grid>
+                                <Border x:Name="Hv" Background="{DynamicResource PillHoverBrush}"
+                                        CornerRadius="8" Opacity="0" />
+                                <Border Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hv"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.14"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hv"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.10"
+                                                             EasingFunction="{StaticResource MotionEaseIn}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="0.975" Duration="0:0:0.08" />
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="0.975" Duration="0:0:0.08" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1" Duration="0:0:0.16"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1" Duration="0:0:0.16"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 关闭按钮：默认只是一个图标，和窗口融为一体；悬停时才浮出一层柔和底色 -->
+        <Style x:Key="CloseButton" TargetType="Button">
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource CloseGlyphBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform x:Name="CloseScale" ScaleX="1" ScaleY="1" />
+                            </Grid.RenderTransform>
+                            <Border x:Name="Hover" Background="{DynamicResource DangerBgBrush}"
+                                    CornerRadius="21" Opacity="0" />
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hover"
+                                                             Storyboard.TargetProperty="Opacity" To="1"
+                                                             Duration="0:0:0.13" EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hover"
+                                                             Storyboard.TargetProperty="Opacity" To="0"
+                                                             Duration="0:0:0.2" EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource PressedBrush}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="CloseScale"
+                                                             Storyboard.TargetProperty="ScaleX" To="0.9"
+                                                             Duration="0:0:0.08" />
+                                            <DoubleAnimation Storyboard.TargetName="CloseScale"
+                                                             Storyboard.TargetProperty="ScaleY" To="0.9"
+                                                             Duration="0:0:0.08" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="CloseScale"
+                                                             Storyboard.TargetProperty="ScaleX" To="1"
+                                                             Duration="0:0:0.14" EasingFunction="{StaticResource MotionEaseOut}" />
+                                            <DoubleAnimation Storyboard.TargetName="CloseScale"
+                                                             Storyboard.TargetProperty="ScaleY" To="1"
+                                                             Duration="0:0:0.14" EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource PillButton}">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="BtnScale" ScaleX="1" ScaleY="1" />
+                            </Border.RenderTransform>
+                            <Grid>
+                                <Border x:Name="Hv" Background="{DynamicResource PrimaryHoverBrush}"
+                                        CornerRadius="8" Opacity="0" />
+                                <Border x:Name="Pr" Background="{DynamicResource PrimaryPressedBrush}"
+                                        CornerRadius="8" Opacity="0" />
+                                <Border Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hv"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.14"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hv"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.10"
+                                                             EasingFunction="{StaticResource MotionEaseIn}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Pr"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.08" />
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="0.975" Duration="0:0:0.08" />
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="0.975" Duration="0:0:0.08" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Pr"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.10" />
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1" Duration="0:0:0.16"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1" Duration="0:0:0.16"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ 结果项 ============ -->
+        <Style x:Key="ResultItem" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid Margin="3,1">
+                            <Border x:Name="HoverBd" Background="{DynamicResource HoverBrush}"
+                                    CornerRadius="8" Opacity="0" />
+                            <Border x:Name="SelBd" Background="{DynamicResource SelBrush}"
+                                    CornerRadius="8" Opacity="0" />
+                            <Border x:Name="SelOutline" Background="Transparent"
+                                    BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"
+                                    CornerRadius="8" Opacity="0" IsHitTestVisible="False" />
+                            <ContentPresenter />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="HoverBd"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.12"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="HoverBd"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.10"
+                                                             EasingFunction="{StaticResource MotionEaseIn}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="SelBd"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.16"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                            <DoubleAnimation Storyboard.TargetName="SelOutline"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0.28" Duration="0:0:0.16"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="SelBd"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.12"
+                                                             EasingFunction="{StaticResource MotionEaseIn}" />
+                                            <DoubleAnimation Storyboard.TargetName="SelOutline"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.12"
+                                                             EasingFunction="{StaticResource MotionEaseIn}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ 复选框 / 单选按钮 / 滚动条 ============ -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="4"
+                                    Background="{DynamicResource ChipBrush}"
+                                    BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1"
+                                    VerticalAlignment="Center">
+                                <TextBlock x:Name="Mark" Text="✓" FontSize="11"
+                                           Foreground="{DynamicResource AccentTextBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                    <TextBlock.RenderTransform>
+                                        <ScaleTransform x:Name="MarkScale" ScaleX="0.7" ScaleY="0.7" />
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                            </Border>
+                            <ContentPresenter Margin="9,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Mark" Property="Opacity" Value="1" />
+                                <Setter TargetName="Box" Property="Background"
+                                        Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="Box" Property="BorderBrush"
+                                        Value="{DynamicResource AccentBrush}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Mark"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.12" />
+                                            <DoubleAnimation Storyboard.TargetName="MarkScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1" Duration="0:0:0.16"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                            <DoubleAnimation Storyboard.TargetName="MarkScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1" Duration="0:0:0.16"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Mark"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.10" />
+                                            <DoubleAnimation Storyboard.TargetName="MarkScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="0.7" Duration="0:0:0.10" />
+                                            <DoubleAnimation Storyboard.TargetName="MarkScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="0.7" Duration="0:0:0.10" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush"
+                                        Value="{DynamicResource ControlHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Grid Width="16" Height="16" VerticalAlignment="Center">
+                                <Ellipse x:Name="Ring" Stroke="{DynamicResource ControlBorderBrush}"
+                                         StrokeThickness="1" Fill="{DynamicResource ChipBrush}" />
+                                <Ellipse x:Name="Dot" Width="8" Height="8"
+                                         Fill="{DynamicResource AccentTextBrush}" Opacity="0"
+                                         RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform>
+                                        <ScaleTransform x:Name="DotScale" ScaleX="0.5" ScaleY="0.5" />
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+                            </Grid>
+                            <ContentPresenter Margin="9,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Dot" Property="Opacity" Value="1" />
+                                <Setter TargetName="Ring" Property="Stroke"
+                                        Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Ring" Property="Fill"
+                                        Value="{DynamicResource AccentSoftBrush}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Dot"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.12" />
+                                            <DoubleAnimation Storyboard.TargetName="DotScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1" Duration="0:0:0.16"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                            <DoubleAnimation Storyboard.TargetName="DotScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1" Duration="0:0:0.16"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Dot"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.10" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="Stroke"
+                                        Value="{DynamicResource ControlHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Width="10" Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"
+                                                  Focusable="False" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbBd"
+                                                        Background="{DynamicResource ScrollThumbBrush}"
+                                                        CornerRadius="3" Margin="3,0" Opacity="0.55" />
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Trigger.EnterActions>
+                                                            <BeginStoryboard>
+                                                                <Storyboard>
+                                                                    <DoubleAnimation Storyboard.TargetName="ThumbBd"
+                                                                                     Storyboard.TargetProperty="Opacity"
+                                                                                     To="1" Duration="0:0:0.12" />
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </Trigger.EnterActions>
+                                                        <Trigger.ExitActions>
+                                                            <BeginStoryboard>
+                                                                <Storyboard>
+                                                                    <DoubleAnimation Storyboard.TargetName="ThumbBd"
+                                                                                     Storyboard.TargetProperty="Opacity"
+                                                                                     To="0.55" Duration="0:0:0.12" />
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </Trigger.ExitActions>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"
+                                                  Focusable="False" />
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ 分段选择（设置里的主题 / 唤起方式） ============ -->
+        <Style x:Key="SegmentRadio" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource SubBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="SegBd" CornerRadius="7" Background="Transparent"
+                                BorderBrush="Transparent" BorderThickness="1" Padding="15,6"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="SegScale" ScaleX="1" ScaleY="1" />
+                            </Border.RenderTransform>
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="8" ShadowDepth="1" Direction="270"
+                                                  Opacity="0.22" Color="#000000" />
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SegBd" Property="Background"
+                                        Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                <Setter TargetName="SegBd" Property="Background"
+                                        Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="SegBd" Property="BorderBrush"
+                                        Value="{DynamicResource AccentBrush}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="SegScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1.02" Duration="0:0:0.12" />
+                                            <DoubleAnimation Storyboard.TargetName="SegScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1.02" Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="SegScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1" Duration="0:0:0.18"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                            <DoubleAnimation Storyboard.TargetName="SegScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1" Duration="0:0:0.18"
+                                                             EasingFunction="{StaticResource MotionEaseOut}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource ListHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource AccentSoftBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ 右键菜单（深色卡片式） ============ -->
+        <Style x:Key="QuickMenuItem" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid Width="16" Height="16" HorizontalAlignment="Left"
+                                      VerticalAlignment="Center">
+                                    <Path x:Name="GlyphPath" Data="{TemplateBinding Tag}"
+                                          Fill="{DynamicResource IconBrush}" Stretch="Uniform"
+                                          Visibility="Collapsed" />
+                                    <Image x:Name="GlyphImage"
+                                           Source="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}"
+                                           Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Grid>
+                                <ContentPresenter Grid.Column="1" ContentSource="Header"
+                                                  VerticalAlignment="Center" RecognizesAccessKey="True" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Icon" Value="{x:Null}">
+                                <Setter TargetName="GlyphImage" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="GlyphPath" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="QuickMenuItemDanger" TargetType="MenuItem" BasedOn="{StaticResource QuickMenuItem}">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <StackPanel>
+                            <Border Height="1" Margin="6,4,6,5"
+                                    Background="{DynamicResource DividerBrush}" />
+                            <Border x:Name="Bd" Background="Transparent" CornerRadius="7"
+                                    Padding="{TemplateBinding Padding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Width="16" Height="16" HorizontalAlignment="Left"
+                                          VerticalAlignment="Center">
+                                        <Path x:Name="GlyphPath" Data="{TemplateBinding Tag}"
+                                              Fill="{DynamicResource DangerBrush}" Stretch="Uniform"
+                                              Visibility="Collapsed" />
+                                        <Image x:Name="GlyphImage"
+                                               Source="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}"
+                                               Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Grid>
+                                    <ContentPresenter Grid.Column="1" ContentSource="Header"
+                                                      VerticalAlignment="Center" RecognizesAccessKey="True" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Icon" Value="{x:Null}">
+                                <Setter TargetName="GlyphImage" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="GlyphPath" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource DangerBgBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="QuickMenuSeparator" TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Margin="8,4" Background="{DynamicResource DividerBrush}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 二级菜单：Windows Shell 动词列表 -->
+        <Style x:Key="QuickSubMenuItem" TargetType="MenuItem" BasedOn="{StaticResource QuickMenuItem}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid>
+                            <Border x:Name="Bd" Background="Transparent" CornerRadius="7"
+                                    Padding="{TemplateBinding Padding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="18" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Grid.Column="0" Width="16" Height="16"
+                                          HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <Path x:Name="GlyphPath" Data="{TemplateBinding Tag}"
+                                              Fill="{DynamicResource IconBrush}" Stretch="Uniform"
+                                              Visibility="Collapsed" />
+                                        <Image x:Name="GlyphImage"
+                                               Source="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}"
+                                               Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Grid>
+                                    <ContentPresenter Grid.Column="1" ContentSource="Header"
+                                                      VerticalAlignment="Center" RecognizesAccessKey="True" />
+                                    <Path Grid.Column="2" Data="M 0 0 L 4 4 L 0 8"
+                                          Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.4"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <Popup x:Name="PART_Popup" Placement="Right"
+                                   PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                <Border Background="{DynamicResource MenuBgBrush}"
+                                        BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="1"
+                                        CornerRadius="10" Padding="6" Margin="6">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="22" ShadowDepth="5" Opacity="0.45"
+                                                          Color="#000000" />
+                                    </Border.Effect>
+                                    <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto"
+                                                  HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Icon" Value="{x:Null}">
+                                <Setter TargetName="GlyphImage" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="GlyphPath" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="QuickContextMenu" TargetType="ContextMenu">
+            <Setter Property="HasDropShadow" Value="False" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="{DynamicResource MenuBgBrush}"
+                                BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="1"
+                                CornerRadius="10" Padding="6" Margin="10">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="22" ShadowDepth="5" Opacity="0.45"
+                                                  Color="#000000" />
+                            </Border.Effect>
+                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Bootstrap Icons · x-lg · https://icons.bootcss.com/icons/x-lg/ -->
+        <GeometryGroup x:Key="IconQueryTokenClose" FillRule="Nonzero">
+            <PathGeometry Figures="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z" />
+        </GeometryGroup>
+
+        <!-- Bootstrap Icons · chevron-right · https://icons.bootcss.com/icons/chevron-right/ -->
+        <Geometry x:Key="IconChevronRight">M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z</Geometry>
+
+        <!-- 调色盘 / 浅色 / 深色 / 跟随系统（16 viewBox） -->
+        <GeometryGroup x:Key="IconPalette" FillRule="Nonzero">
+            <EllipseGeometry Center="4.2,4.2" RadiusX="2.2" RadiusY="2.2" />
+            <EllipseGeometry Center="11.8,4.2" RadiusX="2.2" RadiusY="2.2" />
+            <EllipseGeometry Center="4.2,11.8" RadiusX="2.2" RadiusY="2.2" />
+            <EllipseGeometry Center="11.8,11.8" RadiusX="2.2" RadiusY="2.2" />
+        </GeometryGroup>
+        <Geometry x:Key="IconSun">M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z</Geometry>
+        <Geometry x:Key="IconMoon">M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z</Geometry>
+        <Geometry x:Key="IconMonitor">M1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v8A1.5 1.5 0 0 1 13.5 12H8v2h2.5a.5.5 0 0 1 0 1h-6a.5.5 0 0 1 0-1H7v-2H2.5A1.5 1.5 0 0 1 1 10.5v-8z</Geometry>
+        <Geometry x:Key="IconBack">M10.6 2.8 5.1 8.3l5.5 5.5 1.4-1.4L7.9 8.3l4.1-4.1z</Geometry>
+        <Geometry x:Key="IconUp">M8 2.9 2.9 8h3.2v5.1h3.8V8h3.2z</Geometry>
+        <Geometry x:Key="IconUpDown">M4 1.5 1.5 4h1.7v3.5h1.6V4h1.7zM12 14.5 14.5 12h-1.7V8.5h-1.6V12h-1.7z</Geometry>
+        <Geometry x:Key="IconCalc">M3 6.9h10v1.7H3zM3 9.7h10v1.7H3z</Geometry>
+
+        <!-- iconfont.cn collection 35815 · 文都UED图标 -->
+        <GeometryGroup x:Key="IconClose" FillRule="EvenOdd">
+            <PathGeometry Figures="M801.834667 161.834667a42.666667 42.666667 0 0 1 62.826666 57.621333l-2.496 2.709333-640 640a42.666667 42.666667 0 0 1-62.826666-57.621333l2.496-2.709333 640-640z" />
+            <PathGeometry Figures="M161.834667 161.834667a42.666667 42.666667 0 0 1 57.621333-2.496l2.709333 2.496 640 640a42.666667 42.666667 0 0 1-57.621333 62.826666l-2.709333-2.496-640-640a42.666667 42.666667 0 0 1 0-60.330666z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconFolder" FillRule="EvenOdd">
+            <PathGeometry Figures="M456.448 64a170.666667 170.666667 0 0 1 103.253333 34.773333l78.336 59.541334H768c117.824 0 213.333333 95.509333 213.333333 213.333333V746.666667c0 117.824-95.509333 213.333333-213.333333 213.333333H256C138.176 960 42.666667 864.490667 42.666667 746.666667V277.333333C42.666667 159.509333 138.176 64 256 64h200.448z m0 74.666667H256a138.666667 138.666667 0 0 0-138.581333 133.696L117.333333 277.333333v469.333334a138.666667 138.666667 0 0 0 133.696 138.581333L256 885.333333h512a138.666667 138.666667 0 0 0 138.581333-133.696L906.666667 746.666667V371.648a138.666667 138.666667 0 0 0-133.696-138.581333L768 232.981333h-129.962667a74.666667 74.666667 0 0 1-41.173333-12.373333l-4.010667-2.837333-78.314666-59.52a96 96 0 0 0-52.864-19.434667l-5.226667-0.149333z" />
+            <PathGeometry Figures="M469.333333 624a37.333333 37.333333 0 0 1 3.072 74.538667L469.333333 698.666667h-170.666666a37.333333 37.333333 0 0 1-3.072-74.538667L298.666667 624h170.666666z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconFolderActive" FillRule="EvenOdd">
+            <PathGeometry Figures="M456.448 64a170.666667 170.666667 0 0 1 103.253333 34.773333l78.336 59.541334H768c117.824 0 213.333333 95.509333 213.333333 213.333333V746.666667c0 117.824-95.509333 213.333333-213.333333 213.333333H256C138.176 960 42.666667 864.490667 42.666667 746.666667V277.333333C42.666667 159.509333 138.176 64 256 64h200.448z m0 74.666667H256a138.666667 138.666667 0 0 0-138.581333 133.696L117.333333 277.333333v469.333334a138.666667 138.666667 0 0 0 133.696 138.581333L256 885.333333h512a138.666667 138.666667 0 0 0 138.581333-133.696L906.666667 746.666667V371.648a138.666667 138.666667 0 0 0-133.696-138.581333L768 232.981333h-129.962667a74.666667 74.666667 0 0 1-41.173333-12.373333l-4.010667-2.837333-78.314666-59.52a96 96 0 0 0-52.864-19.434667l-5.226667-0.149333z" />
+            <PathGeometry Figures="M469.333333 624a37.333333 37.333333 0 0 1 3.072 74.538667L469.333333 698.666667h-170.666666a37.333333 37.333333 0 0 1-3.072-74.538667L298.666667 624h170.666666z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconDrive" FillRule="EvenOdd">
+            <PathGeometry Figures="M853.333333 218.666667a37.333333 37.333333 0 0 1 3.072 74.538666L853.333333 293.333333H362.666667a37.333333 37.333333 0 0 1-3.072-74.538666L362.666667 218.666667h490.666666zM853.333333 474.666667a37.333333 37.333333 0 0 1 3.072 74.538666L853.333333 549.333333H362.666667a37.333333 37.333333 0 0 1-3.072-74.538666L362.666667 474.666667h490.666666zM853.333333 730.666667a37.333333 37.333333 0 0 1 3.072 74.538666L853.333333 805.333333H362.666667a37.333333 37.333333 0 0 1-3.072-74.538666L362.666667 730.666667h490.666666z" />
+            <PathGeometry Figures="M202.666667 256m-53.333334 0a53.333333 53.333333 0 1 0 106.666667 0 53.333333 53.333333 0 1 0-106.666667 0Z" />
+            <PathGeometry Figures="M202.666667 512m-53.333334 0a53.333333 53.333333 0 1 0 106.666667 0 53.333333 53.333333 0 1 0-106.666667 0Z" />
+            <PathGeometry Figures="M202.666667 768m-53.333334 0a53.333333 53.333333 0 1 0 106.666667 0 53.333333 53.333333 0 1 0-106.666667 0Z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconDriveActive" FillRule="EvenOdd">
+            <PathGeometry Figures="M853.333333 218.666667a37.333333 37.333333 0 0 1 3.072 74.538666L853.333333 293.333333H362.666667a37.333333 37.333333 0 0 1-3.072-74.538666L362.666667 218.666667h490.666666zM853.333333 474.666667a37.333333 37.333333 0 0 1 3.072 74.538666L853.333333 549.333333H362.666667a37.333333 37.333333 0 0 1-3.072-74.538666L362.666667 474.666667h490.666666zM853.333333 730.666667a37.333333 37.333333 0 0 1 3.072 74.538666L853.333333 805.333333H362.666667a37.333333 37.333333 0 0 1-3.072-74.538666L362.666667 730.666667h490.666666z" />
+            <PathGeometry Figures="M202.666667 256m-53.333334 0a53.333333 53.333333 0 1 0 106.666667 0 53.333333 53.333333 0 1 0-106.666667 0Z" />
+            <PathGeometry Figures="M202.666667 512m-53.333334 0a53.333333 53.333333 0 1 0 106.666667 0 53.333333 53.333333 0 1 0-106.666667 0Z" />
+            <PathGeometry Figures="M202.666667 768m-53.333334 0a53.333333 53.333333 0 1 0 106.666667 0 53.333333 53.333333 0 1 0-106.666667 0Z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconAllDrives" FillRule="EvenOdd">
+            <PathGeometry Figures="M506.666667 288v197.333333H309.333333a197.333333 197.333333 0 1 1 197.333334-197.333333z m-197.333334 122.666667h122.666667V288a122.666667 122.666667 0 1 0-122.666667 122.666667zM560 288v197.333333h197.333333a197.333333 197.333333 0 1 0-197.333333-197.333333z m197.333333 122.666667h-122.666666V288a122.666667 122.666667 0 1 1 122.666666 122.666667zM309.333333 933.333333a197.333333 197.333333 0 0 1 0-394.666666h197.333334v197.333333a197.333333 197.333333 0 0 1-197.333334 197.333333z m4.693334-74.752a122.666667 122.666667 0 0 0 117.973333-122.581333v-122.666667H309.333333a122.666667 122.666667 0 0 0 0 245.333334l4.693334-0.085334zM757.333333 933.333333a197.333333 197.333333 0 0 1-197.333333-197.333333v-197.333333h197.333333a197.333333 197.333333 0 0 1 0 394.666666z m0-74.666666a122.666667 122.666667 0 0 0 122.666667-122.666667l-0.085333-4.693333a122.666667 122.666667 0 0 0-122.581334-117.973334h-122.666666v122.666667a122.666667 122.666667 0 0 0 122.666666 122.666667z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconSettings" FillRule="EvenOdd">
+            <PathGeometry Figures="M512 346.666667a165.333333 165.333333 0 1 0 0 330.666666 165.333333 165.333333 0 0 0 0-330.666666z m0 74.666666a90.666667 90.666667 0 1 1 0 181.333334 90.666667 90.666667 0 0 1 0-181.333334z" />
+            <PathGeometry Figures="M517.909333 48c-39.552 0-78.485333 4.949333-116.138666 14.656a37.333333 37.333333 0 0 0-27.946667 38.08 90.666667 90.666667 0 0 1-139.925333 80.853333 37.333333 37.333333 0 0 0-46.933334 5.184 463.296 463.296 0 0 0-116.266666 201.194667 37.333333 37.333333 0 0 0 19.008 43.2A90.666667 90.666667 0 0 1 139.242667 512a90.666667 90.666667 0 0 1-49.536 80.853333 37.333333 37.333333 0 0 0-19.029334 43.2 463.36 463.36 0 0 0 116.288 201.173334 37.333333 37.333333 0 0 0 46.912 5.141333 90.666667 90.666667 0 0 1 94.698667-2.432 90.602667 90.602667 0 0 1 45.354667 78.72l-0.128 4.586667a37.333333 37.333333 0 0 0 27.946666 38.101333c37.674667 9.706667 76.586667 14.656 116.16 14.656 39.552 0 78.485333-4.949333 116.138667-14.656a37.333333 37.333333 0 0 0 27.946667-38.08 90.666667 90.666667 0 0 1 139.925333-80.853333 37.333333 37.333333 0 0 0 46.933333-5.184 463.317333 463.317333 0 0 0 116.266667-201.194667 37.333333 37.333333 0 0 0-19.008-43.2A90.666667 90.666667 0 0 1 896.576 512a90.666667 90.666667 0 0 1 49.536-80.832 37.333333 37.333333 0 0 0 19.029333-43.221333 463.36 463.36 0 0 0-116.288-201.173334 37.333333 37.333333 0 0 0-46.912-5.141333 90.666667 90.666667 0 0 1-94.698666 2.432 90.624 90.624 0 0 1-45.226667-83.306667 37.333333 37.333333 0 0 0-27.946667-38.101333 464.768 464.768 0 0 0-116.16-14.656z m11.072 74.816a391.253333 391.253333 0 0 1 54.506667 5.333333l5.44 1.002667 0.448 2.986667a165.184 165.184 0 0 0 80.533333 116.586666l5.653334 3.136a165.184 165.184 0 0 0 133.184 9.194667l5.141333-1.984 1.664 1.941333a388.693333 388.693333 0 0 1 68.608 118.592l0.853333 2.453334-2.410666 1.92A165.184 165.184 0 0 0 821.909333 512l0.106667 6.058667A165.184 165.184 0 0 0 882.602667 640l2.389333 1.898667-0.853333 2.474666a388.650667 388.650667 0 0 1-68.586667 118.613334l-1.685333 1.898666-5.12-1.941333a165.12 165.12 0 0 0-138.837334 12.309333l-5.184 3.114667a165.184 165.184 0 0 0-75.349333 113.472l-0.448 2.965333-5.44 1.024c-21.504 3.626667-43.413333 5.482667-65.578667 5.482667l-11.072-0.149333a391.253333 391.253333 0 0 1-54.506666-5.333334l-5.461334-1.024-0.426666-2.986666a165.184 165.184 0 0 0-80.533334-116.565334l-5.653333-3.136a165.184 165.184 0 0 0-133.184-9.194666l-5.162667 1.962666-1.642666-1.92a388.693333 388.693333 0 0 1-68.608-118.592l-0.874667-2.474666 2.432-1.898667A165.184 165.184 0 0 0 213.909333 512l-0.106666-6.058667A165.184 165.184 0 0 0 153.216 384l-2.410667-1.92 0.853334-2.453333a388.629333 388.629333 0 0 1 68.608-118.613334l1.664-1.92 5.12 1.962667a165.12 165.12 0 0 0 138.858666-12.309333l5.184-3.114667a165.184 165.184 0 0 0 75.349334-113.472l0.426666-2.986667 5.461334-1.002666a392.405333 392.405333 0 0 1 65.578666-5.482667l11.072 0.149333z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconRefresh" FillRule="EvenOdd">
+            <PathGeometry Figures="M913.834667 744a462.186667 462.186667 0 0 0 61.461333-204.949333 37.333333 37.333333 0 1 0-74.538667-4.309334 387.52 387.52 0 0 1-51.584 171.925334c-107.52 186.218667-345.621333 250.026667-531.84 142.506666-186.218667-107.52-250.026667-345.621333-142.506666-531.84 107.52-186.218667 345.621333-250.026667 531.84-142.506666a388.330667 388.330667 0 0 1 114.346666 100.16l3.306667 4.416-114.304-22.677334a37.333333 37.333333 0 0 0-43.114667 26.24l-0.768 3.136a37.333333 37.333333 0 0 0 26.24 43.093334l3.136 0.768L891.733333 368.853333c29.930667 5.930667 53.973333-24.618667 41.130667-52.330666a461.973333 461.973333 0 0 0-188.864-206.357334C522.069333-17.962667 238.293333 58.069333 110.165333 280S58.069333 785.706667 280 913.834667s505.706667 52.096 633.834667-169.834667z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconPower" FillRule="EvenOdd">
+            <PathGeometry Figures="M327.210667 93.76a37.333333 37.333333 0 1 1 29.76 68.48A389.397333 389.397333 0 0 0 122.666667 519.488c0 215.04 174.293333 389.333333 389.333333 389.333333s389.333333-174.293333 389.333333-389.333333A389.397333 389.397333 0 0 0 668.416 162.858667a37.333333 37.333333 0 1 1 30.037333-68.373334 464.042667 464.042667 0 0 1 277.546667 425.002667c0 256.277333-207.744 464-464 464S48 775.765333 48 519.488A464.042667 464.042667 0 0 1 327.210667 93.76z" />
+            <PathGeometry Figures="M522.666667 41.450667a37.333333 37.333333 0 0 1 37.205333 34.282666l0.128 3.050667v384a37.333333 37.333333 0 0 1-74.538667 3.072l-0.128-3.072v-384c0-20.608 16.725333-37.333333 37.333334-37.333333z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconHome" FillRule="EvenOdd">
+            <PathGeometry Figures="M374.4 120.533333l-241.066667 180.8a213.333333 213.333333 0 0 0-85.333333 170.666667V762.666667c0 117.824 95.509333 213.333333 213.333333 213.333333h501.333334c117.824 0 213.333333-95.509333 213.333333-213.333333V472a213.333333 213.333333 0 0 0-85.333333-170.666667L649.6 120.533333a229.333333 229.333333 0 0 0-275.2 0z m230.4 59.733334l241.066667 180.8a138.666667 138.666667 0 0 1 55.466666 110.933333V762.666667a138.666667 138.666667 0 0 1-138.666666 138.666666h-501.333334a138.666667 138.666667 0 0 1-138.666666-138.666666V472a138.666667 138.666667 0 0 1 55.466666-110.933333l241.066667-180.8a154.666667 154.666667 0 0 1 185.6 0z" />
+            <PathGeometry Figures="M618.666667 698.666667a37.333333 37.333333 0 0 1 3.072 74.538666L618.666667 773.333333H405.333333a37.333333 37.333333 0 0 1-3.072-74.538666L405.333333 698.666667h213.333334z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconEdit" FillRule="EvenOdd">
+            <PathGeometry Figures="M613.056 90.666667a37.333333 37.333333 0 0 1 3.050667 74.538666l-3.050667 0.128H294.741333a129.408 129.408 0 0 0-129.322666 124.544l-0.085334 4.864v434.517334a129.408 129.408 0 0 0 124.544 129.322666l4.864 0.085334h434.517334a129.408 129.408 0 0 0 129.322666-124.544l0.085334-4.864V431.168a37.333333 37.333333 0 0 1 74.538666-3.072l0.128 3.072v298.090667c0 110.762667-88.234667 200.917333-198.250666 203.989333l-5.824 0.085333H294.741333c-110.762667 0-200.917333-88.234667-203.989333-198.250666l-0.085333-5.824V294.741333c0-110.762667 88.234667-200.917333 198.250666-203.989333l5.824-0.085333h318.293334z" />
+            <PathGeometry Figures="M851.072 130.773333a37.333333 37.333333 0 0 1 55.232 50.133334l-2.432 2.688-377.130667 377.109333a37.333333 37.333333 0 0 1-55.210666-50.133333l2.432-2.645334L851.072 130.773333z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconDelete" FillRule="EvenOdd">
+            <PathGeometry Figures="M637.866667 69.333333a92.8 92.8 0 0 1 92.693333 88.32l0.106667 4.48v45.866667H874.666667a37.333333 37.333333 0 0 1 3.072 74.538667L874.666667 282.666667H149.333333a37.333333 37.333333 0 0 1-3.072-74.538667L149.333333 208h144V162.133333a92.8 92.8 0 0 1 88.32-92.693333l4.48-0.106667h251.733334z m0 74.666667H386.133333a18.133333 18.133333 0 0 0-17.984 15.850667l-0.149333 2.282666v45.866667h288V162.133333a18.133333 18.133333 0 0 0-15.850667-17.984L637.866667 144zM810.666667 346.666667a37.333333 37.333333 0 0 1 37.205333 34.261333l0.128 3.072v426.666667a165.333333 165.333333 0 0 1-160.085333 165.248L682.666667 976H341.333333a165.333333 165.333333 0 0 1-165.248-160.085333L176 810.666667V384a37.333333 37.333333 0 0 1 74.538667-3.072l0.128 3.072v426.666667a90.666667 90.666667 0 0 0 86.272 90.56l4.394666 0.106666h341.333334a90.666667 90.666667 0 0 0 90.56-86.272L773.333333 810.666667V384c0-20.608 16.725333-37.333333 37.333334-37.333333z" />
+            <PathGeometry Figures="M416 432a37.333333 37.333333 0 0 1 37.205333 34.261333l0.128 3.072v256a37.333333 37.333333 0 0 1-74.538666 3.072L378.666667 725.333333V469.333333c0-20.608 16.725333-37.333333 37.333333-37.333333zM608 432a37.333333 37.333333 0 0 1 37.205333 34.261333l0.128 3.072v256a37.333333 37.333333 0 0 1-74.538666 3.072L570.666667 725.333333V469.333333c0-20.608 16.725333-37.333333 37.333333-37.333333z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconShare" FillRule="EvenOdd">
+            <PathGeometry Figures="M506.389333 90.666667a37.333333 37.333333 0 0 1 3.050667 74.538666l-3.050667 0.128h-211.648a129.408 129.408 0 0 0-129.322666 124.544l-0.085334 4.864v434.517334a129.408 129.408 0 0 0 124.544 129.322666l4.864 0.085334h434.517334a129.408 129.408 0 0 0 129.322666-124.544l0.085334-4.864v-212.757334a37.333333 37.333333 0 0 1 74.538666-3.072l0.128 3.072v212.757334c0 110.762667-88.234667 200.917333-198.250666 203.989333l-5.824 0.085333H294.741333c-110.762667 0-200.917333-88.234667-203.989333-198.250666l-0.085333-5.824V294.741333c0-110.762667 88.234667-200.917333 198.250666-203.989333l5.824-0.085333h211.626667z" />
+            <PathGeometry Figures="M714.837333 108.501333a37.333333 37.333333 0 0 1 48.341334-13.973333l2.986666 1.642667 152.149334 93.184c30.442667 18.645333 19.84 65.301333-15.68 68.970666-80 8.234667-152.405333 38.378667-217.386667 90.346667-52.224 43.52-89.194667 89.728-113.642667 135.573333a296 296 0 0 0-18.965333 42.88l-2.496 7.765334-1.322667 4.842666-0.213333 0.917334a37.333333 37.333333 0 0 1-73.216-14.634667c3.349333-16.768 12.522667-43.52 30.336-76.928 28.885333-54.144 71.914667-107.946667 132.266667-158.250667 48.277333-38.613333 100.202667-67.072 155.626666-85.290666l5.376-1.706667-71.829333-44.010667a37.333333 37.333333 0 0 1-13.973333-48.341333l1.642666-2.986667z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconShield" FillRule="EvenOdd">
+            <PathGeometry Figures="M481.109333 33.92a114.133333 114.133333 0 0 1 61.781334 0l307.2 86.357333a114.133333 114.133333 0 0 1 83.242666 109.866667v331.328a293.333333 293.333333 0 0 1-91.221333 212.608l-8.384 7.936-16.512 15.424-16.149333 14.826667-15.786667 14.208-15.445333 13.610666-15.104 13.013334-14.762667 12.416a1153.898667 1153.898667 0 0 1-55.637333 43.562666l-13.098667 9.386667c-64.64 45.397333-117.12 68.138667-159.232 68.138667-42.112 0-94.592-22.741333-159.232-68.138667l-13.098667-9.386667a1153.898667 1153.898667 0 0 1-55.637333-43.562666l-14.762667-12.416-15.104-13.013334-15.445333-13.610666-15.786667-14.208-16.149333-14.826667-8.213333-7.637333-16.682667-15.722667a293.333333 293.333333 0 0 1-91.221333-212.608V230.144a114.133333 114.133333 0 0 1 83.242666-109.866667z m41.578667 71.872a39.466667 39.466667 0 0 0-21.376 0L194.133333 192.149333a39.466667 39.466667 0 0 0-28.778666 37.994667v331.328a218.666667 218.666667 0 0 0 68.010666 158.506667l7.722667 7.296 15.210667 14.208 14.848 13.653333 14.506666 13.056 14.144 12.501333 13.781334 11.946667 6.762666 5.738667 13.248 11.093333 12.885334 10.496 12.522666 9.941333c4.117333 3.2 8.149333 6.336 12.16 9.365334l11.733334 8.789333 5.76 4.202667 11.2 7.936 10.794666 7.381333c1.770667 1.194667 3.541333 2.346667 5.269334 3.477333l10.24 6.528c36.778667 22.890667 65.664 34.346667 85.866666 34.346667 20.202667 0 49.066667-11.456 85.866667-34.346667l10.24-6.528c1.728-1.130667 3.498667-2.282667 5.269333-3.477333l10.794667-7.381333c1.834667-1.28 3.690667-2.56 5.546667-3.904l11.392-8.234667 5.845333-4.330667 11.946667-9.088 6.122666-4.736 12.522667-9.941333 12.885333-10.517333 6.570667-5.461334 13.44-11.370666c2.261333-1.92 4.544-3.904 6.826667-5.888l13.994666-12.224 14.314667-12.778667 14.677333-13.354667 15.04-13.930666 15.36-14.485334a218.666667 218.666667 0 0 0 68.010667-158.485333V230.144a39.466667 39.466667 0 0 0-28.8-37.973333zM512 328.533333a76.8 76.8 0 0 1 35.050667 145.173334v139.114666a34.133333 34.133333 0 0 1-68.138667 3.114667l-0.149333-3.114667v-138.197333A76.8 76.8 0 0 1 512 328.533333z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconOpen" FillRule="EvenOdd">
+            <PathGeometry Figures="M704 42.666667c117.824 0 213.333333 95.509333 213.333333 213.333333v512c0 117.824-95.509333 213.333333-213.333333 213.333333H320C202.176 981.333333 106.666667 885.824 106.666667 768V256C106.666667 138.176 202.176 42.666667 320 42.666667h384z m0 74.666666H320a138.666667 138.666667 0 0 0-138.581333 133.696L181.333333 256v512a138.666667 138.666667 0 0 0 133.696 138.581333L320 906.666667h384a138.666667 138.666667 0 0 0 138.581333-133.696L842.666667 768V256a138.666667 138.666667 0 0 0-133.696-138.581333L704 117.333333z" />
+            <PathGeometry Figures="M640 368a37.333333 37.333333 0 0 1 3.072 74.538667L640 442.666667H384a37.333333 37.333333 0 0 1-3.072-74.538667L384 368h256zM469.333333 581.333333a37.333333 37.333333 0 0 1 3.072 74.538667L469.333333 656h-85.333333a37.333333 37.333333 0 0 1-3.072-74.538667L384 581.333333h85.333333z" />
+        </GeometryGroup>
+        <Geometry x:Key="IconTerminal">M6 9a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3A.5.5 0 0 1 6 9zM3.854 4.146a.5.5 0 1 0-.708.708L4.793 6.5 3.146 8.146a.5.5 0 1 0 .708.708l2-2a.5.5 0 0 0 0-.708l-2-2zM2 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2H2zm12 1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h12z</Geometry>
+        <GeometryGroup x:Key="IconFolderOpen" FillRule="EvenOdd">
+            <PathGeometry Figures="M418.688 133.333333a122.666667 122.666667 0 0 1 93.013333 42.666667H785.066667a186.666667 186.666667 0 0 1 186.581333 181.162667l0.085333 5.504v17.92h-0.256c0.170667 1.429333 0.256 2.88 0.256 4.373333V789.333333a186.666667 186.666667 0 0 1-186.666666 186.666667H238.933333A186.666667 186.666667 0 0 1 52.266667 789.333333V320a186.666667 186.666667 0 0 1 186.666666-186.666667z m0 74.666667H238.933333A112 112 0 0 0 126.933333 320v469.333333c0 61.866667 50.133333 112 112 112h546.133334c61.866667 0 112-50.133333 112-112V422.272H615.04a122.666667 122.666667 0 0 1-113.834667-76.992l-1.834666-4.842667-35.413334-100.416a48 48 0 0 0-45.269333-32.021333zM448 688a37.333333 37.333333 0 0 1 3.072 74.538667L448 762.666667h-170.666667a37.333333 37.333333 0 0 1-3.072-74.538667L277.333333 688h170.666667z m337.066667-437.333333H546.88l22.912 64.917333a48 48 0 0 0 41.685333 31.914667l3.562667 0.128 281.024-0.021334a112.021333 112.021333 0 0 0-106.389333-96.853333l-4.608-0.085333z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconStar" FillRule="EvenOdd">
+            <PathGeometry Figures="M525.824 332.757333a34.133333 34.133333 0 0 1 46.357333 13.482667c21.994667 40.042667 54.293333 62.784 96 71.68a34.133333 34.133333 0 1 1-14.229333 66.773333c-60.522667-12.906667-109.717333-47.573333-141.610667-105.6a34.133333 34.133333 0 0 1 13.482667-46.336z" />
+            <PathGeometry Figures="M412.970667 129.066667l-76.586667 145.152a37.333333 37.333333 0 0 1-26.666667 19.370666l-161.706666 27.989334a112 112 0 0 0-61.226667 188.416l114.389333 117.674666c8.064 8.32 11.84 19.882667 10.176 31.36l-22.613333 157.333334a112 112 0 0 0 163.178667 114.986666l123.626666-65.344a37.333333 37.333333 0 0 1 33.045334-0.896l170.432 78.357334a112 112 0 0 0 157.653333-117.696l-24-166.762667a37.333333 37.333333 0 0 1 10.197333-31.338667l114.368-117.674666a112 112 0 0 0-61.226666-188.416l-161.706667-27.989334a37.333333 37.333333 0 0 1-26.645333-19.370666l-76.586667-145.130667a112 112 0 0 0-198.101333 0z m116.48 19.264c6.634667 3.498667 12.074667 8.938667 15.573333 15.573333l76.586667 145.173333a112 112 0 0 0 79.978666 58.090667l161.706667 27.968a37.333333 37.333333 0 0 1 20.394667 62.826667l-114.368 117.674666a112 112 0 0 0-30.549334 93.994667l23.978667 166.762667a37.333333 37.333333 0 0 1-52.544 39.253333l-170.453333-78.378667a112 112 0 0 0-99.093334 2.730667l-123.626666 65.322667a37.333333 37.333333 0 0 1-54.4-38.314667l22.613333-157.376a112 112 0 0 0-30.528-93.994667l-114.389333-117.674666a37.333333 37.333333 0 0 1 20.416-62.826667l161.706666-27.968a112 112 0 0 0 79.957334-58.090667l76.586666-145.152a37.333333 37.333333 0 0 1 47.530667-16.981333l2.922667 1.386667z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconCut" FillRule="EvenOdd">
+            <PathGeometry Figures="M256 256a96 96 0 1 0 0 192 96 96 0 0 0 0-192zm0 64a32 32 0 1 1 0 64 32 32 0 0 1 0-64z" />
+            <PathGeometry Figures="M768 256a96 96 0 1 0 0 192 96 96 0 0 0 0-192zm0 64a32 32 0 1 1 0 64 32 32 0 0 1 0-64z" />
+            <PathGeometry Figures="M310 410l490 400-40 48-490-400z" />
+            <PathGeometry Figures="M714 410L224 810l40 48 490-400z" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconCopy" FillRule="EvenOdd">
+            <PathGeometry Figures="M384 128h320a64 64 0 0 1 64 64v384a64 64 0 0 1-64 64H384a64 64 0 0 1-64-64V192a64 64 0 0 1 64-64zm0 64v384h320V192H384z" />
+            <PathGeometry Figures="M256 320h-64a64 64 0 0 0-64 64v384a64 64 0 0 0 64 64h320a64 64 0 0 0 64-64v-64h-64v64H192V384h64v-64z" />
+        </GeometryGroup>
+
+        <!-- 类型/时间/大小筛选用图标（Bootstrap Icons，MIT，16×16） -->
+        <GeometryGroup x:Key="IconFileText" FillRule="Nonzero">
+            <PathGeometry Figures="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5M5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z" />
+            <PathGeometry Figures="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1" />
+        </GeometryGroup>
+        <GeometryGroup x:Key="IconImage" FillRule="Nonzero">
+            <PathGeometry Figures="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0" />
+            <PathGeometry Figures="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z" />
+        </GeometryGroup>
+        <Geometry x:Key="IconVideo">M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2zm11.5 5.175l3.5 1.556V4.269l-3.5 1.556zM2 4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z</Geometry>
+        <GeometryGroup x:Key="IconAudio" FillRule="Nonzero">
+            <PathGeometry Figures="M9 13c0 1.105-1.12 2-2.5 2S4 14.105 4 13s1.12-2 2.5-2 2.5.895 2.5 2" />
+            <PathGeometry Figures="M9 3v10H8V3z" />
+            <PathGeometry Figures="M8 2.82a1 1 0 0 1 .804-.98l3-.6A1 1 0 0 1 13 2.22V4L8 5z" />
+        </GeometryGroup>
+        <Geometry x:Key="IconGrid">M4 2v2H2V2zm1 12v-2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V7a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m5 10v-2a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V2a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1M9 2v2H7V2zm5 0v2h-2V2zM4 7v2H2V7zm5 0v2H7V7zm5 0h-2v2h2zM4 12v2H2v-2zm5 0v2H7v-2zm5 0v2h-2v-2zM12 1a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zm-1 6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1zm1 4a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1z</Geometry>
+        <GeometryGroup x:Key="IconClock" FillRule="Nonzero">
+            <PathGeometry Figures="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z" />
+            <PathGeometry Figures="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0" />
+        </GeometryGroup>
+        <Geometry x:Key="IconRuler">M1 0a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5v-1H2v-1h4v-1H4v-1h2v-1H2v-1h4V9H4V8h2V7H2V6h4V2h1v4h1V4h1v2h1V2h1v4h1V4h1v2h1V2h1v4h1V1a1 1 0 0 0-1-1z</Geometry>
+
+    </Application.Resources>
+</Application>
+
+
